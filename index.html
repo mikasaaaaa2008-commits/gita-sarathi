@@ -154,7 +154,7 @@ async function ask(q){
   try{
     
     const h=hist.slice(-6).map(x=>x.r.toUpperCase()+': '+x.t).join('\n');
-    const resp=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang,history:h,q}),signal:AbortSignal.timeout(45000)});if(!resp.ok)throw{code:resp.status};const r=await resp.json();
+    const resp=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang,history:h,q}),signal:AbortSignal.timeout(45000)});if(!resp.ok){let d='';try{d=(await resp.json()).detail||''}catch(e){}throw{code:resp.status+(d?' — '+d:'')}}const r=await resp.json();
     let o;try{const s=r.text,i=s.indexOf('{'),j=s.lastIndexOf('}');o=JSON.parse(s.slice(i,j+1))}catch(e){o={answer:r.text}}
     th.textContent='';th.append(render(o));
     hist.push({r:'user',t:q},{r:'assistant',t:(o.answer||'')+' '+(o.verses||[]).map(v=>v.ref).join(',')});
