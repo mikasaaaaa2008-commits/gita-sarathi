@@ -1,4 +1,5 @@
 const sys = require('./_sys.js');
+const { call, TEXT } = require('./_gem.js');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).end();
@@ -9,18 +10,14 @@ module.exports = async (req, res) => {
     '\n\nCONVERSATION SO FAR:\n' + String(history || '(none)').slice(-3000) +
     '\n\nUSER: ' + q.slice(0, 800);
   try {
-    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.6, responseMimeType: 'application/json' }
-      })
+    const r = await call(TEXT, {
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: { responseMimeType: 'application/json' }
     });
-    if (!r.ok) return res.status(r.status).json({ error: 'upstream' });
-    const d = await r.json();
-    res.status(200).json({ text: d.candidates?.[0]?.content?.parts?.[0]?.text || '' });
+    if (!r.ok) return res.status(r.status).json({ error: 'upstream', detail: r.detail });
+    const parts = r.data.candidates?.[0]?.content?.parts || [];
+    res.status(200).json({ text: parts.filter(p => !p.thought).map(p => p.text || '').join('') });
   } catch (e) {
-    res.status(500).json({ error: 'fail' });
+    res.status(500).json({ error: 'fail', detail: String(e.message || e).slice(0, 120) });
   }
 };
