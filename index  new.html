@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>गीता सारथी — Gita Sarathi</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0a1a;--card:rgba(255,236,190,.07);--gold:#f2c46d;--gold2:#ffdf9e;--txt:#f3ead7;--mut:#b9ad94;--line:rgba(242,196,109,.28);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*:before,*:after{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--txt);font-family:'Tiro Devanagari Hindi','Cormorant Garamond',Georgia,serif;overflow:hidden}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.scr{position:relative;z-index:1;height:100%;display:none;flex-direction:column}
+.scr.on{display:flex}
+button{font:inherit;cursor:pointer;color:var(--gold2);background:transparent;border:1px solid var(--line);border-radius:999px;padding:.45rem 1rem}
+button:hover{background:rgba(242,196,109,.12)}
+#intro{align-items:center;justify-content:center;text-align:center;padding:1.5rem;gap:.6rem}
+.om{font-size:5.5rem;line-height:1;color:var(--gold);text-shadow:0 0 30px rgba(242,196,109,.7),0 0 80px rgba(242,150,60,.4);animation:glow 4s ease-in-out infinite}
+@keyframes glow{50%{text-shadow:0 0 50px rgba(242,196,109,1),0 0 120px rgba(242,150,60,.6);transform:scale(1.05)}}
+h1{margin:.2rem 0;font-weight:400;font-size:2.4rem;letter-spacing:.04em;color:var(--gold2)}
+.sub{color:var(--mut);font-style:italic;max-width:30ch}
+.sl{color:var(--gold);font-size:1.15rem;margin:.8rem 0 1.2rem}
+#go{font-size:1.15rem;padding:.7rem 2.2rem;background:linear-gradient(135deg,rgba(242,196,109,.25),rgba(200,90,40,.25));box-shadow:0 0 30px rgba(242,196,109,.25)}
+.lg{position:absolute;top:calc(.8rem + env(safe-area-inset-top,0px));right:.9rem}
+#chat header{display:flex;align-items:center;justify-content:space-between;padding:.7rem 1rem;border-bottom:1px solid var(--line);background:rgba(11,10,26,.55);backdrop-filter:blur(8px)}
+#chat header b{font-weight:400;color:var(--gold2);font-size:1.2rem}
+#msgs{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.9rem;scroll-behavior:smooth}
+.m{max-width:min(680px,94%);padding:.8rem 1rem;border-radius:16px;line-height:1.6;overflow-wrap:anywhere}
+.u{align-self:flex-end;border:1px solid var(--line);background:rgba(242,196,109,.1)}
+.a{align-self:flex-start;background:var(--card);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(6px)}
+.verse{margin-top:.8rem;padding:.9rem;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.28)}
+.ref{color:var(--gold);font-size:.85rem;letter-spacing:.12em;text-transform:uppercase}
+.sa{color:var(--gold2);font-size:1.3rem;line-height:1.8;text-align:center;margin:.5rem 0;white-space:pre-line;text-shadow:0 0 14px rgba(242,196,109,.35)}
+.tr{color:var(--mut);font-style:italic;text-align:center;font-size:.92rem;white-space:pre-line}
+.lab{margin-top:.7rem;color:var(--gold);font-size:.8rem;letter-spacing:.1em;text-transform:uppercase}
+.rb{margin-top:.7rem;font-size:.9rem}
+.dots span{display:inline-block;animation:p 1.2s infinite;margin-right:.3rem}
+.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+@keyframes p{50%{opacity:.2;transform:translateY(-3px)}}
+#chips{display:flex;gap:.5rem;overflow-x:auto;padding:.3rem 1rem}
+#chips button{white-space:nowrap;font-size:.85rem;color:var(--mut)}
+#bar{display:flex;gap:.5rem;padding:.6rem 1rem 1rem;align-items:center}
+#inp{flex:1;min-width:0;font:inherit;color:var(--txt);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:.7rem 1.1rem;outline:none}
+#inp:focus{border-color:var(--gold)}
+#mic.on{background:rgba(220,70,50,.35);animation:p 1s infinite}
+#mic,#send{width:2.8rem;height:2.8rem;padding:0;flex:none}
+.seg{display:flex;gap:.25rem}.seg button{padding:.25rem .7rem;font-size:.85rem}.seg button.on{background:rgba(242,196,109,.28);color:#fff;border-color:var(--gold)}
+</style></head>
+<body>
+<canvas id="bg"></canvas>
+
+<section id="intro" class="scr on">
+  <div class="lg seg" data-lg></div>
+  <div class="om">ॐ</div>
+  <h1 data-t="title"></h1>
+  <div class="sub" id="tag"></div>
+  <div class="sl" data-t="sl"></div>
+  <button id="go"></button>
+</section>
+
+<section id="chat" class="scr">
+  <header><b>🪔 <span data-t="title"></span></b><div class="seg" data-lg></div></header>
+  <div id="msgs"></div>
+  <div id="chips"></div>
+  <div id="bar">
+    <input id="inp" autocomplete="off">
+    <button id="mic" aria-label="Voice">🎙</button>
+    <button id="send" aria-label="Send">➤</button>
+  </div>
+</section>
+
+<script>
+const $=s=>document.querySelector(s);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let lang='hi',hist=[],busy=false,sampler=null;
+const T={
+hi:{title:'गीता सारथी',sl:'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन।',bk:'श्रीमद्भगवद्गीता',tag:'भगवद् गीता को समझने का आपका साथी — अपना मन खोलकर लिखिए',go:'प्रवेश करें',ph:'अपनी स्थिति लिखें, या श्लोक/प्रश्न पूछें…',think:'कृष्ण की वाणी खोज रहा हूँ',mean:'अर्थ',app:'आपकी स्थिति में',rec:'पाठ सुनें',
+hello:'हे पार्थ, मन में जो चल रहा है बताओ — अपनी स्थिति लिखो, या कोई श्लोक (जैसे 2.47) या गीता का कोई भी प्रश्न पूछो।',
+err:'क्षमा करें, अभी उत्तर नहीं मिल पाया। कृपया दोबारा प्रयास करें।',deny:'उत्तर पाने के लिए कृपया अनुमति दें।',
+lis:'सुन रहा हूँ… रोकने के लिए माइक फिर दबाएँ',proc:'आपकी आवाज़ समझ रहा हूँ…',merr:'माइक चालू नहीं हो पाया। कृपया माइक की अनुमति दीजिए।',verr:'आवाज़ समझ नहीं आई, कृपया फिर बोलिए।',aerr:'अभी पाठ की आवाज़ नहीं चल पाई।',
+chips:['मैं बहुत ओवरथिंक कर रहा हूँ','मुझे असफलता से डर लगता है','गीता 2.47 का अर्थ समझाओ','शांति के लिए कोई श्लोक सुनाओ']},
+en:{title:'Gita Sarathi',sl:'You have a right to your actions alone, never to their fruits. — Gita 2.47',bk:'Bhagavad Gita',tag:'Your companion for understanding the Bhagavad Gita — share what is on your mind',go:'Enter',ph:'Describe how you feel, or ask for a verse…',think:'Seeking Krishna’s words',mean:'Meaning',app:'For your situation',rec:'Recite',
+hello:'O Partha, tell me what is stirring in your mind — describe your situation, ask for a verse (like 2.47), or ask anything about the Gita.',
+err:'Sorry, I couldn’t get an answer just now. Please try again.',deny:'Please grant permission to receive answers.',
+lis:'Listening… tap the mic again to stop',proc:'Understanding your voice…',merr:'Couldn’t start the microphone. Please allow mic access.',verr:'Couldn’t catch that, please try speaking again.',aerr:'Couldn’t play the recitation right now.',
+chips:['I’m overthinking everything','I’m afraid of failing','Explain Gita 2.47','A verse for inner peace']},
+hg:{title:'गीता Sarathi',sl:'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन। — Gita 2.47',bk:'Bhagavad Gita',tag:'Bhagavad Gita को समझने का आपका companion — अपना मन खोलकर लिखिए',go:'Enter करें',ph:'अपनी situation लिखिए, या कोई verse/question पूछिए…',think:'Krishna की वाणी खोज रहा हूँ',mean:'Meaning',app:'आपकी situation में',rec:'Recite सुनिए',
+hello:'हे Partha, मन में जो चल रहा है बताओ — अपनी situation लिखो, कोई verse (जैसे 2.47) माँगो, या Gita का कोई भी question पूछो।',
+err:'Sorry, अभी answer नहीं मिल पाया। कृपया फिर से try कीजिए।',deny:'Answer पाने के लिए permission दीजिए।',
+lis:'सुन रहा हूँ… रोकने के लिए mic फिर दबाइए',proc:'आपकी voice समझ रहा हूँ…',merr:'Mic चालू नहीं हो पाया। कृपया mic की permission दीजिए।',verr:'Voice समझ नहीं आई, कृपया फिर बोलिए।',aerr:'अभी recitation play नहीं हो पाया।',
+chips:['मैं बहुत overthink कर रहा हूँ','मुझे failure से डर लगता है','Gita 2.47 का meaning समझाओ','Peace के लिए कोई verse सुनाओ']}};
+
+
+const t=()=>T[lang];
+/* ---- living background ---- */
+const cv=$('#bg'),c=cv.getContext('2d');let W,H,P=[];
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;P=Array.from({length:70},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+.6,v:Math.random()*.45+.15,a:Math.random()*6}))}
+function draw(ts){
+  const g=c.createRadialGradient(W/2,H*.4,0,W/2,H*.4,Math.max(W,H)*.85);
+  g.addColorStop(0,'#2d1848');g.addColorStop(.55,'#130d2b');g.addColorStop(1,'#06050e');
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.save();c.translate(W/2,H*.42);const R=Math.min(W,H)*.5;c.strokeStyle='rgba(242,196,109,.14)';c.lineWidth=1;
+  for(let k=0;k<3;k++){c.save();c.rotate(ts/9000*(k%2?-1:1)*(k+1)*.5);const n=12+k*6;
+    for(let i=0;i<n;i++){c.rotate(Math.PI*2/n);c.beginPath();c.ellipse(0,R*(.28+.2*k),R*.07*(1+k*.4),R*.16,0,0,6.3);c.stroke()}
+    c.restore()}
+  for(let k=1;k<=4;k++){c.beginPath();c.arc(0,0,R*k*.25,0,6.3);c.stroke()}
+  c.restore();
+  for(const p of P){p.y-=p.v;p.x+=Math.sin(ts/2000+p.a)*.25;if(p.y<-5){p.y=H+5;p.x=Math.random()*W}
+    c.fillStyle=`rgba(255,200,110,${.25+.35*Math.sin(ts/600+p.a)**2})`;c.beginPath();c.arc(p.x,p.y,p.r,0,6.3);c.fill()}
+  requestAnimationFrame(draw)}
+addEventListener('resize',rs);rs();requestAnimationFrame(draw);
+
+/* ---- ui ---- */
+function label(){
+  $('#tag').textContent=t().tag;$('#go').textContent=t().go;$('#inp').placeholder=t().ph;
+  const ch=$('#chips');ch.textContent='';
+  t().chips.forEach(q=>{const b=el('button',null,q);b.onclick=()=>ask(q);ch.append(b)});
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t()[e.dataset.t]);
+  document.querySelectorAll('[data-lg]').forEach(s=>{s.textContent='';[['hi','हिंदी'],['en','English'],['hg','Hi+En']].forEach(([k,n])=>{const b=el('button',k===lang?'on':'',n);b.onclick=()=>{lang=k;label()};s.append(b)})});
+  document.documentElement.lang=lang==='en'?'en':'hi'}
+$('#go').onclick=()=>{$('#intro').classList.remove('on');$('#chat').classList.add('on');if(!$('#msgs').children.length)add('a',el('div',null,t().hello))};
+function add(cls,node){const m=el('div','m '+cls);m.append(node);const box=$('#msgs');box.append(m);box.scrollTop=box.scrollHeight;return m}
+const ACH=new Map();let au=null,aub=null;
+async function speak(txt,b){
+  if(au){au.pause();au=null;if(aub)aub.textContent='🔊 '+t().rec;if(aub===b){aub=null;return}}
+  aub=b;b.textContent='⏳';
+  try{
+    let a=ACH.get(txt);
+    if(!a){const r=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:txt})});if(!r.ok)throw 0;a=(await r.json()).audio;ACH.set(txt,a)}
+    au=new Audio('data:audio/wav;base64,'+a);b.textContent='⏹ '+t().rec;
+    au.onended=()=>{b.textContent='🔊 '+t().rec;au=null;aub=null};
+    await au.play();
+  }catch(e){
+    b.textContent='🔊 '+t().rec;au=null;aub=null;
+    const s=window.speechSynthesis;
+    if(s){const u=new SpeechSynthesisUtterance(txt);u.lang='hi-IN';u.rate=.7;s.cancel();s.speak(u)}else add('a',el('div',null,t().aerr))
+  }
+}
+function verseCard(v){
+  const d=el('div','verse');
+  d.append(el('div','ref',t().bk+' '+(v.ref||'')),el('div','sa',v.sanskrit||''),el('div','tr',v.translit||''),
+    el('div','lab',t().mean),el('div',null,v.meaning||''));
+  if(v.apply)d.append(el('div','lab',t().app),el('div',null,v.apply));
+  const b=el('button','rb','🔊 '+t().rec);b.onclick=()=>speak(v.sanskrit||'',b);d.append(b);return d}
+function render(o){
+  const w=el('div');w.append(el('div',null,o.answer||''));
+  (o.verses||[]).slice(0,3).forEach(v=>w.append(verseCard(v)));return w}
+
+
+
+async function ask(q){
+  q=(q||'').trim();if(!q||busy)return;busy=true;$('#inp').value='';
+  add('u',el('div',null,q));
+  const th=add('a',el('div','dots'));th.firstChild.append(el('span',null,'🪔'),el('span',null,'🪔'),el('span',null,'🪔'),el('span',null,' '+t().think));
+  try{
+    
+    const h=hist.slice(-6).map(x=>x.r.toUpperCase()+': '+x.t).join('\n');
+    const resp=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang,history:h,q}),signal:AbortSignal.timeout(45000)});if(!resp.ok)throw{code:resp.status};const r=await resp.json();
+    let o;try{const s=r.text,i=s.indexOf('{'),j=s.lastIndexOf('}');o=JSON.parse(s.slice(i,j+1))}catch(e){o={answer:r.text}}
+    th.textContent='';th.append(render(o));
+    hist.push({r:'user',t:q},{r:'assistant',t:(o.answer||'')+' '+(o.verses||[]).map(v=>v.ref).join(',')});
+  }catch(e){th.textContent=t().err+(e&&e.code?' ['+e.code+']':'')}
+  busy=false;const box=$('#msgs');box.scrollTop=box.scrollHeight}
+$('#send').onclick=()=>ask($('#inp').value);
+$('#inp').addEventListener('keydown',e=>{if(e.key==='Enter')ask($('#inp').value)});
+
+/* ---- voice input: records WAV, server transcribes ---- */
+const mic=$('#mic');let rec=null;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let srr=null,noSR=false;
+if(!SR&&(!navigator.mediaDevices||(!window.AudioContext&&!window.webkitAudioContext)))mic.hidden=true;
+const recMode=async()=>{
+  if(rec){rec.stop();return}
+  const ctx=new(window.AudioContext||window.webkitAudioContext)();
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true});await ctx.resume()}catch(e){ctx.close();add('a',el('div',null,t().merr));return}
+  const src=ctx.createMediaStreamSource(st),pr=ctx.createScriptProcessor(4096,1,1),ch=[];
+  pr.onaudioprocess=e=>ch.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+  src.connect(pr);pr.connect(ctx.destination);
+  mic.classList.add('on');$('#inp').placeholder=t().lis;
+  const to=setTimeout(()=>rec&&rec.stop(),60000);
+  rec={stop:async()=>{
+    rec=null;clearTimeout(to);mic.classList.remove('on');
+    pr.disconnect();src.disconnect();st.getTracks().forEach(x=>x.stop());
+    const sr=ctx.sampleRate;ctx.close();$('#inp').placeholder=t().proc;
+    try{
+      const len=ch.reduce((a,x)=>a+x.length,0);if(len<sr*.4)throw 0;
+      const all=new Float32Array(len);let o=0;ch.forEach(x=>{all.set(x,o);o+=x.length});
+      const ratio=sr/16000,n=Math.floor(len/ratio),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+      const w=(p,s)=>{for(let i=0;i<s.length;i++)v.setUint8(p+i,s.charCodeAt(i))};
+      w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+      for(let i=0;i<n;i++){const s=Math.max(-1,Math.min(1,all[Math.floor(i*ratio)]));v.setInt16(44+i*2,s<0?s*32768:s*32767,true)}
+      let bin='';const u8=new Uint8Array(buf);for(let i=0;i<u8.length;i+=8192)bin+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));
+      const r=await fetch('/api/stt',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({audio:btoa(bin)})});
+      if(!r.ok)throw 0;const {text}=await r.json();
+      $('#inp').placeholder=t().ph;
+      if(text&&text.trim()){$('#inp').value=text.trim();$('#inp').focus()}else throw 0;
+    }catch(e){$('#inp').placeholder=t().ph;add('a',el('div',null,t().verr))}
+  }};
+};
+function live(){
+  if(srr){srr.stop();return}
+  const inp=$('#inp'),r=new SR();srr=r;r.lang=lang==='en'?'en-IN':'hi-IN';r.interimResults=true;r.continuous=true;
+  const base=inp.value?inp.value+' ':'';let fin='';
+  r.onstart=()=>{mic.classList.add('on');inp.placeholder=t().lis};
+  r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)fin+=x[0].transcript+' ';else it+=x[0].transcript}inp.value=base+fin+it};
+  r.onend=()=>{srr=null;mic.classList.remove('on');inp.placeholder=t().ph;inp.focus()};
+  r.onerror=e=>{srr=null;mic.classList.remove('on');
+    if(e.error==='not-allowed'||e.error==='service-not-allowed')add('a',el('div',null,t().merr));
+    else if(e.error!=='no-speech'&&e.error!=='aborted'){noSR=true;recMode()}};
+  try{r.start()}catch(e){srr=null}
+}
+mic.onclick=()=>(SR&&!noSR)?live():recMode();
+label();
+</script>
+</body></html>
