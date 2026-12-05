@@ -90,6 +90,7 @@ lis:'सुन रहा हूँ… रोकने के लिए mic फ�
 chips:['मैं बहुत overthink कर रहा हूँ','मुझे failure से डर लगता है','Gita 2.47 का meaning समझाओ','Peace के लिए कोई verse सुनाओ']}};
 
 
+const t=()=>T[lang];
 /* ---- living background ---- */
 const cv=$('#bg'),c=cv.getContext('2d');let W,H,P=[];
 function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;P=Array.from({length:70},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+.6,v:Math.random()*.45+.15,a:Math.random()*6}))}
@@ -153,19 +154,20 @@ async function ask(q){
   try{
     
     const h=hist.slice(-6).map(x=>x.r.toUpperCase()+': '+x.t).join('\n');
-    const resp=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang,history:h,q})});if(!resp.ok)throw{code:resp.status};const r=await resp.json();
+    const resp=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang,history:h,q}),signal:AbortSignal.timeout(45000)});if(!resp.ok)throw{code:resp.status};const r=await resp.json();
     let o;try{const s=r.text,i=s.indexOf('{'),j=s.lastIndexOf('}');o=JSON.parse(s.slice(i,j+1))}catch(e){o={answer:r.text}}
     th.textContent='';th.append(render(o));
     hist.push({r:'user',t:q},{r:'assistant',t:(o.answer||'')+' '+(o.verses||[]).map(v=>v.ref).join(',')});
-  }catch(e){th.textContent=e&&e.code==='not_granted'?t().deny:t().err}
+  }catch(e){th.textContent=t().err+(e&&e.code?' ['+e.code+']':'')}
   busy=false;const box=$('#msgs');box.scrollTop=box.scrollHeight}
 $('#send').onclick=()=>ask($('#inp').value);
 $('#inp').addEventListener('keydown',e=>{if(e.key==='Enter')ask($('#inp').value)});
 
 /* ---- voice input: records WAV, server transcribes ---- */
 const mic=$('#mic');let rec=null;
-if(!navigator.mediaDevices||(!window.AudioContext&&!window.webkitAudioContext))mic.hidden=true;
-mic.onclick=async()=>{
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let srr=null,noSR=false;
+if(!SR&&(!navigator.mediaDevices||(!window.AudioContext&&!window.webkitAudioContext)))mic.hidden=true;
+const recMode=async()=>{
   if(rec){rec.stop();return}
   const ctx=new(window.AudioContext||window.webkitAudioContext)();
   let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true});await ctx.resume()}catch(e){ctx.close();add('a',el('div',null,t().merr));return}
@@ -189,10 +191,23 @@ mic.onclick=async()=>{
       const r=await fetch('/api/stt',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({audio:btoa(bin)})});
       if(!r.ok)throw 0;const {text}=await r.json();
       $('#inp').placeholder=t().ph;
-      if(text&&text.trim())ask(text);else throw 0;
+      if(text&&text.trim()){$('#inp').value=text.trim();$('#inp').focus()}else throw 0;
     }catch(e){$('#inp').placeholder=t().ph;add('a',el('div',null,t().verr))}
   }};
 };
+function live(){
+  if(srr){srr.stop();return}
+  const inp=$('#inp'),r=new SR();srr=r;r.lang=lang==='en'?'en-IN':'hi-IN';r.interimResults=true;r.continuous=true;
+  const base=inp.value?inp.value+' ':'';let fin='';
+  r.onstart=()=>{mic.classList.add('on');inp.placeholder=t().lis};
+  r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)fin+=x[0].transcript+' ';else it+=x[0].transcript}inp.value=base+fin+it};
+  r.onend=()=>{srr=null;mic.classList.remove('on');inp.placeholder=t().ph;inp.focus()};
+  r.onerror=e=>{srr=null;mic.classList.remove('on');
+    if(e.error==='not-allowed'||e.error==='service-not-allowed')add('a',el('div',null,t().merr));
+    else if(e.error!=='no-speech'&&e.error!=='aborted'){noSR=true;recMode()}};
+  try{r.start()}catch(e){srr=null}
+}
+mic.onclick=()=>(SR&&!noSR)?live():recMode();
 label();
 </script>
 </body></html>
