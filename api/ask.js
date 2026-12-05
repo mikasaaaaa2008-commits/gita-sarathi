@@ -2,6 +2,7 @@ const sys = require('./_sys.js');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).end();
+  if (!process.env.GEMINI_API_KEY) return res.status(503).json({ error: 'missing key' });
   const { lang, history, q } = req.body || {};
   if (!q || typeof q !== 'string') return res.status(400).end();
   const prompt = sys(['en', 'hg'].includes(lang) ? lang : 'hi') +

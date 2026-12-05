@@ -1,5 +1,6 @@
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).end();
+  if (!process.env.GEMINI_API_KEY) return res.status(503).json({ error: 'missing key' });
   const { audio } = req.body || {};
   if (!audio || typeof audio !== 'string' || audio.length > 3e6) return res.status(400).end();
   try {
