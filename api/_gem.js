@@ -7,6 +7,9 @@ const DEFAULT_TEXT = [
 const TEXT = [...new Set([...DEFAULT_TEXT, process.env.GEMINI_MODEL].filter(Boolean))];
 const TTS = ['gemini-3.8-flash-tts', 'gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts'];
 
+// Reads the key and removes stray spaces / quotes that are easy to paste by mistake.
+const key = () => String(process.env.GEMINI_API_KEY || '').trim().replace(/^["']+|["']+$/g, '');
+
 async function call(models, body, options = {}) {
   const totalMs = options.totalMs || 42000;
   const perAttemptMs = options.perAttemptMs || 15000;
@@ -22,7 +25,7 @@ async function call(models, body, options = {}) {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'x-goog-api-key': process.env.GEMINI_API_KEY
+            'x-goog-api-key': key()
           },
           body: JSON.stringify(body),
           signal: AbortSignal.timeout(Math.min(perAttemptMs, remaining))
@@ -46,4 +49,4 @@ async function call(models, body, options = {}) {
   return { ok: false, status: last.status, detail: last.detail };
 }
 
-module.exports = { call, TEXT, TTS };
+module.exports = { call, key, TEXT, TTS };
