@@ -11,23 +11,27 @@ AI जवाब Google Gemini के **फ्री API** से आते ह�
 
 ## ध्यान दें
 - फ्री टियर की रोज़ाना limit होती है। ज़्यादा लोग आने पर जवाब रुक सकते हैं; तब Google का paid plan चालू कर सकते हैं।
-- अगर मॉडल का नाम बदल गया हो तो `api/ask.js` में `gemini-2.5-flash` को AI Studio में दिखने वाले नए नाम से बदल दीजिए।
+- अगर मॉडल का नाम बदल गया हो तो Vercel में `GEMINI_MODEL` environment variable set करें; fallback model list `api/_gem.js` में है।
 
 - आवाज़ वाला पाठ (`api/tts.js`) और माइक (`api/stt.js`) भी Gemini का फ्री टियर इस्तेमाल करते हैं, इनकी limit कम हो सकती है।
 - माइक के लिए साइट https पर खुलनी चाहिए (Vercel पर अपने आप होती है) और ब्राउज़र में माइक की अनुमति देनी होगी।
+- Listen tab में English LibriVox chapter audio, Hindi SoundCloud chapter recordings, और Sanskrit recitation source links दिए गए हैं। Hindi/Sanskrit recordings stream from their original publishers; do not download and re-host them without permission.
+- Generated Hindi and English speech use India-style pronunciation prompts. Sanskrit full-chapter listening uses a recorded Sanskrit recitation source; the short AI verse voice is generated and may pronounce Sanskrit differently from a trained reciter.
+- The muted looping background video is `assets/gita-background.mp4`. Replace that file to use a different background video; the animated canvas remains as a fallback if video playback is unavailable.
 
 - Gemini model names change over time. The server tries several current models automatically. To force one, add an Environment Variable named `GEMINI_MODEL` in Vercel (check names at ai.google.dev/gemini-api/docs/models).
 
 ---
-## Accounts (optional: login + cloud sync)
-Without this, everything still works and is saved only on each person's own device.
+## Google login + cloud sync (optional)
+The site works as a guest without an account. Login uses Google through Supabase; first-time visitors get an account automatically.
 
-1. Create a free account at supabase.com and a **New project** (save the database password somewhere safe).
-2. Open **SQL Editor**, paste the block below, and click **Run**.
-3. Open **Project Settings → API**. Copy the **Project URL** and the **anon public** key.
-4. In your GitHub repository, open `config.js`, click the pencil icon, paste the two values between the quotes, and commit.
-5. In Supabase, go to **Authentication → Providers → Email** and keep **Confirm email** switched on.
-6. In Supabase, go to **Authentication → URL Configuration** and set **Site URL** to your website link.
+1. Create a Supabase project.
+2. In **SQL Editor**, run the SQL block below to create the private per-user save table.
+3. In **Authentication → Providers → Google**, enable Google and add a Google OAuth Client ID and Client Secret. Keep the Client Secret in Supabase only; never put it in this project.
+4. In Google Cloud Console, add Supabase's callback URL (shown in the Google provider settings) as an authorized redirect URI for the OAuth client.
+5. In **Authentication → URL Configuration**, set **Site URL** to `https://gita-sarathi-tawny.vercel.app` and add that site as an allowed redirect URL.
+6. In **Project Settings → API**, copy the **Project URL** and **anon public** key into `config.js` and commit the change. The anon key is meant for browser use; the SQL policies below restrict each person to their own row.
+7. Redeploy on Vercel. The Google button will then open Google sign-in; guests can still use the site without an account.
 
 ```sql
 create table public.user_data (
@@ -43,8 +47,12 @@ create policy "own delete" on public.user_data for delete using (auth.uid() = us
 ```
 
 ## Security and privacy: what is and is not protected
-- Passwords are handled only by Supabase Auth (stored hashed). Neither your website code nor you can read them.
+- Google handles sign-in. The website does not collect or store Google passwords.
 - Row Level Security means a logged-in user can only read and write their own row, even though the anon key is public by design.
 - The Gemini key stays on the server. API routes accept same-site requests only, limit request size, and rate-limit each visitor (best effort).
 - Security headers (CSP, no framing, HTTPS-only, nosniff) are set in `vercel.json`.
 - **Honest limits:** saved history is readable by *you* as the Supabase project owner in the dashboard (it is not end-to-end encrypted). Messages are sent to Google Gemini to generate answers. Deleting a user account completely is done from the Supabase dashboard (Authentication → Users).
+
+## If the site shows a 504
+- This project gives `/api` functions up to 60 seconds and stops a slow Gemini request after 45 seconds so the site can show a useful error.
+- In Vercel, open the latest deployment's **Functions** logs for `/api/ask`. A missing `GEMINI_API_KEY` or an exhausted Gemini quota still needs to be fixed in the provider settings.

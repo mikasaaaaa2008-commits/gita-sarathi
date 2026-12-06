@@ -1,2 +1,2 @@
-// Fill in these two values to switch on login (see README, "Accounts"). Leave empty to hide login.
+// Public Supabase project URL + anon key. Fill these in after Google Auth is configured (see README).
 window.GS_CONFIG = { supabaseUrl: '', supabaseKey: '' };

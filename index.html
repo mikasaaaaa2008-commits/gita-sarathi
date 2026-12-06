@@ -15,6 +15,7 @@
 *,*:before,*:after{box-sizing:inherit}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--txt);font-family:'Tiro Devanagari Hindi','Cormorant Garamond',Georgia,serif;overflow:hidden}
+#bgVideo{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;filter:brightness(.66) saturate(.92);background:var(--bg)}
 #bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
 .scr{position:relative;z-index:1;height:100%;display:none;flex-direction:column}
 .scr.on{display:flex}
@@ -28,7 +29,7 @@ h1{margin:.2rem 0;font-weight:400;font-size:2.4rem;letter-spacing:.04em;color:va
 .sl{color:var(--gold);font-size:1.15rem;margin:.8rem 0 1.2rem}
 #go{font-size:1.15rem;padding:.7rem 2.2rem;background:linear-gradient(135deg,rgba(242,196,109,.25),rgba(200,90,40,.25));box-shadow:0 0 30px rgba(242,196,109,.25)}
 .lg{position:absolute;top:calc(.8rem + env(safe-area-inset-top,0px));right:.9rem}
-#chat header{display:flex;align-items:center;justify-content:space-between;padding:.7rem 1rem;border-bottom:1px solid var(--line);background:rgba(11,10,26,.55);backdrop-filter:blur(8px)}
+#chat header{position:relative;z-index:8;display:flex;align-items:center;justify-content:space-between;padding:.7rem 1rem;border-bottom:1px solid var(--line);background:rgba(11,10,26,.55);backdrop-filter:blur(8px)}
 #chat header b{font-weight:400;color:var(--gold2);font-size:1.2rem}
 #msgs{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.9rem;scroll-behavior:smooth}
 .m{max-width:min(680px,94%);padding:.8rem 1rem;border-radius:16px;line-height:1.6;overflow-wrap:anywhere}
@@ -66,9 +67,22 @@ h1{background:linear-gradient(90deg,#fff1c1,#ffb347,#fff1c1);background-size:200
 #chat header,#bar{background:rgba(40,14,8,.55)}
 .a{background:rgba(40,14,8,.68)}.u{background:rgba(110,40,12,.74);border-color:rgba(255,210,120,.5)}
 #inp{background:rgba(40,14,8,.62)}
-.tabs{display:flex;gap:.4rem;padding:.5rem 1rem 0;overflow-x:auto}
-.tabs button{white-space:nowrap;font-size:.9rem}
+.tabs{position:fixed;z-index:7;inset:0 auto 0 0;width:min(300px,86vw);display:flex;flex-direction:column;gap:.55rem;padding:4.8rem 1rem 1rem;overflow-y:auto;background:rgba(40,14,8,.96);border-right:1px solid var(--line);box-shadow:12px 0 36px rgba(0,0,0,.35);backdrop-filter:blur(16px);transform:translateX(-105%);visibility:hidden;transition:transform .22s ease,visibility .22s}
+.tabs.open{transform:translateX(0);visibility:visible}
+.tabs button{width:100%;white-space:normal;text-align:left;border-radius:14px;font-size:1rem;padding:.75rem .9rem}
 .tabs button.on{background:rgba(255,190,80,.4);border-color:var(--gold);color:#fff}
+.nav-backdrop{position:fixed;z-index:6;inset:0;background:rgba(0,0,0,.48);backdrop-filter:blur(2px)}
+.nav-backdrop[hidden]{display:none}
+#menuToggle{flex:none;width:2.65rem;height:2.65rem;padding:0;border-radius:14px;font-size:1.15rem}
+#chat header{gap:.7rem}
+#chat header b{flex:1;min-width:0}
+#googleGo{background:linear-gradient(135deg,#fff7e0,#f2c46d);color:#35170d;border-color:#ffe4a5;font-weight:600;box-shadow:0 8px 26px rgba(50,20,8,.25)}
+#go{font-size:1rem;padding:.65rem 1.4rem;animation:none}
+#introAuthHint{max-width:34ch;margin:.15rem 0;color:var(--mut);font-size:.88rem;line-height:1.45}
+.moodGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:.5rem;margin-top:.5rem}
+.moodGrid .opt{margin:0;min-height:48px}
+.audioFrame{display:block;width:100%;height:390px;border:0;border-radius:14px;margin-top:.75rem;background:rgba(0,0,0,.25)}
+.audioSource{display:inline-flex;align-items:center;margin-top:.8rem}
 .pane{display:none;flex-direction:column;gap:.9rem}.pane.on{display:flex}
 .opt{display:block;width:100%;text-align:left;border-radius:14px;margin-top:.5rem;padding:.6rem .9rem;background:rgba(255,190,80,.14)}
 .opt.on{background:rgba(255,190,80,.4);color:#fff}
@@ -87,6 +101,9 @@ input[type=range]{width:100%;accent-color:#ffb347;margin:.6rem 0}
 </style><script src="config.js"></script>
 </head>
 <body>
+<video id="bgVideo" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1">
+  <source src="/assets/gita-background.mp4" type="video/mp4">
+</video>
 <canvas id="bg"></canvas>
 
 <section id="intro" class="scr on">
@@ -95,13 +112,16 @@ input[type=range]{width:100%;accent-color:#ffb347;margin:.6rem 0}
   <h1 data-t="title"></h1>
   <div class="sub" id="tag"></div>
   <div class="sl" data-t="sl"></div>
-  <button id="go"></button>
+  <button id="googleGo" type="button"></button>
+  <button id="go" type="button"></button>
+  <p id="introAuthHint" role="status"></p>
   <p class="seo">Free Bhagavad Gita AI guide — find Gita shlokas for overthinking, stress, fear and anxiety, with Sanskrit text, Hindi &amp; English meaning and audio recitation. भगवद् गीता श्लोक अर्थ सहित — ओवरथिंकिंग, तनाव और डर के लिए गीता का समाधान।</p></div>
 </section>
 
 <section id="chat" class="scr">
-  <header><b>🪔 <span data-t="title"></span></b><div class="seg" data-lg></div></header>
-  <div class="tabs" id="tabs"></div>
+  <header><button id="menuToggle" type="button" aria-label="Open menu" aria-controls="tabs" aria-expanded="false">☰</button><b>🪔 <span data-t="title"></span></b><div class="seg" data-lg></div></header>
+  <div id="navBackdrop" class="nav-backdrop" hidden></div>
+  <nav class="tabs" id="tabs" aria-label="Main menu"></nav>
   <div id="msgs"><div class="pane on" id="p-ask"></div><div class="pane" id="p-mir"></div><div class="pane" id="p-day"></div><div class="pane" id="p-sim"></div><div class="pane" id="p-lis"></div><div class="pane" id="p-map"></div><div class="pane" id="p-me"></div></div>
   <audio id="au" preload="none"></audio>
   <div id="chips"></div>
@@ -132,11 +152,16 @@ hello:'हे Partha, मन में जो चल रहा है बता�
 err:'Sorry, अभी answer नहीं मिल पाया। कृपया फिर से try कीजिए।',deny:'Answer पाने के लिए permission दीजिए।',
 lis:'सुन रहा हूँ… रोकने के लिए mic फिर दबाइए',proc:'आपकी voice समझ रहा हूँ…',merr:'Mic चालू नहीं हो पाया। कृपया mic की permission दीजिए।',verr:'Voice समझ नहीं आई, कृपया फिर बोलिए।',aerr:'अभी recitation play नहीं हो पाया।',
 chips:['मैं बहुत overthink कर रहा हूँ','मुझे failure से डर लगता है','Gita 2.47 का meaning समझाओ','Peace के लिए कोई verse सुनाओ']}};
+Object.assign(T.hi,{googleGo:'Google से जारी रखें',guest:'अतिथि के रूप में जारी रखें',errTimeout:'उत्तर बनाने में देर हो रही है। थोड़ी देर बाद फिर कोशिश करें।',errRate:'अभी बहुत अनुरोध आ रहे हैं। एक मिनट बाद कोशिश करें।'});
+Object.assign(T.en,{googleGo:'Continue with Google',guest:'Continue as guest',errTimeout:'The answer is taking too long. Please try again in a moment.',errRate:'There are too many requests right now. Please try again in a minute.'});
+Object.assign(T.hg,{googleGo:'Google से continue करें',guest:'Guest की तरह continue करें',errTimeout:'Answer आने में देर हो रही है। थोड़ी देर बाद फिर try करें।',errRate:'अभी बहुत requests आ रही हैं। एक minute बाद try करें।'});
 
 
 const t=()=>T[lang];
 /* ---- living background ---- */
-const cv=$('#bg'),c=cv.getContext('2d');let W,H,sk,P=[],CL=[],BD=[],NT=[],last=0;
+const bgv=$('#bgVideo'),cv=$('#bg'),c=cv.getContext('2d');let videoBackground=false,W,H,sk,P=[],CL=[],BD=[],NT=[],last=0;
+bgv.addEventListener('playing',()=>{videoBackground=true;cv.style.display='none'});
+bgv.addEventListener('error',()=>{videoBackground=false;cv.style.display='block';rs();requestAnimationFrame(draw)});
 function city(){sk=document.createElement('canvas');sk.width=W;sk.height=H;const k=sk.getContext('2d'),b=H*.8;k.fillStyle='#3d160d';
   let x=-10,i=1;const a=()=>Math.abs((Math.sin(i++*12.9898)*43758.5453)%1);
   while(x<W){const w=30+a()*50,h=H*(.07+a()*.14),t=a();k.fillStyle='#3d160d';k.fillRect(x,b-h,w,h+H);
@@ -162,6 +187,7 @@ function tree(ts){const pt=H>W*1.1;c.strokeStyle='#2b120c';c.lineCap='round';c.l
   c.lineWidth=7;c.beginPath();c.moveTo(-14,-36);c.lineTo(-30,-48);c.moveTo(14,-36);c.lineTo(-8,-50);c.stroke();c.restore();
   return{x:kx-64*s,y:ky-48*s}}
 function draw(ts){
+  if(videoBackground)return;
   const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#ff8a2b');g.addColorStop(.45,'#ffc24d');g.addColorStop(.8,'#ffe6a0');g.addColorStop(1,'#ffd27a');c.fillStyle=g;c.fillRect(0,0,W,H);
   const sx=W*.3,sy=H*.56,sr=Math.min(W,H)*.13,sg=c.createRadialGradient(sx,sy,0,sx,sy,sr*4);
   sg.addColorStop(0,'rgba(255,250,210,1)');sg.addColorStop(.25,'rgba(255,225,130,.8)');sg.addColorStop(1,'rgba(255,170,60,0)');c.fillStyle=sg;c.fillRect(0,0,W,H);
@@ -183,28 +209,30 @@ addEventListener('resize',rs);rs();requestAnimationFrame(draw);
 
 /* ---- ui ---- */
 function label(){
-  $('#tag').textContent=t().tag;$('#go').textContent=t().go;$('#inp').placeholder=phm();
+  $('#tag').textContent=t().tag;$('#googleGo').textContent=t().googleGo;$('#go').textContent=t().guest;$('#introAuthHint').textContent=x('googleNew');$('#inp').placeholder=phm();
   const ch=$('#chips');ch.textContent='';
   t().chips.forEach(q=>{const b=el('button',null,q);b.onclick=()=>ask(q);ch.append(b)});
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t()[e.dataset.t]);
   document.querySelectorAll('[data-lg]').forEach(s=>{s.textContent='';[['hi','हिंदी'],['en','English'],['hg','Hi+En']].forEach(([k,n])=>{const b=el('button',k===lang?'on':'',n);b.onclick=()=>{lang=k;label()};s.append(b)})});
-  tabs();document.documentElement.lang=lang==='en'?'en':'hi'}
-$('#go').onclick=()=>{$('#intro').classList.remove('on');$('#chat').classList.add('on');if(!$('#p-ask').children.length)add('a',el('div',null,t().hello))};
+  tabs();if(mode==='mir'&&!mh.some(m=>m.r==='user'))renderMirrorStart();if(mode==='me')renderMe();if(mode==='lis'&&$('#p-lis').children.length)renderLis();refreshAuthPrompt();document.documentElement.lang=lang==='en'?'en':'hi'}
+function enterApp(){setNavOpen(false);$('#intro').classList.remove('on');$('#chat').classList.add('on');if(!$('#p-ask').children.length)add('a',el('div',null,t().hello))}
+$('#go').onclick=enterApp;
 function add(cls,node){const m=el('div','m '+cls);m.append(node);$('#p-'+mode).append(m);const b=$('#msgs');b.scrollTop=b.scrollHeight;return m}
 const ACH=new Map();let au=null,aub=null;
 async function speak(txt,b,vo){
+  const voice=vo||'sanskrit',spokenLang=voice==='sanskrit'?'sa':lang;
   if(au){au.pause();au=null;if(aub)aub.textContent='🔊 '+t().rec;if(aub===b){aub=null;return}}
   aub=b;b.textContent='⏳';
   try{
-    let a=ACH.get((vo||'')+txt);
-    if(!a){const r=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:txt,voice:vo})});if(!r.ok)throw 0;a=(await r.json()).audio;ACH.set((vo||'')+txt,a)}
+    let a=ACH.get(voice+spokenLang+txt);
+    if(!a){const r=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:txt,voice,lang:spokenLang})});if(!r.ok)throw 0;a=(await r.json()).audio;ACH.set(voice+spokenLang+txt,a)}
     au=new Audio('data:audio/wav;base64,'+a);b.textContent='⏹ '+t().rec;
     au.onended=()=>{b.textContent='🔊 '+t().rec;au=null;aub=null};
     await au.play();
   }catch(e){
     b.textContent='🔊 '+t().rec;au=null;aub=null;
     const s=window.speechSynthesis;
-    if(s){const u=new SpeechSynthesisUtterance(txt);u.lang='hi-IN';u.rate=.7;s.cancel();s.speak(u)}else add('a',el('div',null,t().aerr))
+    if(s){const u=new SpeechSynthesisUtterance(txt);u.lang=spokenLang==='en'?'en-IN':'hi-IN';u.rate=.82;s.cancel();s.speak(u)}else add('a',el('div',null,t().aerr))
   }
 }
 function verseCard(v){
@@ -212,7 +240,7 @@ function verseCard(v){
   d.append(el('div','ref',t().bk+' '+(v.ref||'')),el('div','sa',v.sanskrit||''),el('div','tr',v.translit||''),
     el('div','lab',t().mean),el('div',null,v.meaning||''));
   if(v.apply)d.append(el('div','lab',t().app),el('div',null,v.apply));
-  const b=el('button','rb','🔊 '+t().rec);b.onclick=()=>speak(v.sanskrit||'',b);d.append(b);return d}
+  const b=el('button','rb','🔊 '+t().rec);b.onclick=()=>speak(v.sanskrit||'',b,'sanskrit');d.append(b);return d}
 function render(o,q){
   const w=el('div');w.append(el('div',null,o.answer||''));
   (o.verses||[]).slice(0,3).forEach(v=>w.append(verseCard(v)));
@@ -220,6 +248,12 @@ function render(o,q){
 
 
 
+function friendlyError(e){
+  const raw=String((e&&e.code)||'');const n=Number((e&&e.status)||raw.match(/^\d+/)?.[0]||0);
+  if(n===504||e?.name==='TimeoutError'||e?.name==='AbortError')return t().errTimeout+' [504]';
+  if(n===429)return t().errRate+' [429]';
+  const d=(e&&e.detail)||raw.replace(/^\d+\s*(—|-)?\s*/,'');return t().err+(n?' ['+n+']':'')+(d?' — '+d:'')
+}
 async function ask(q){
   q=(q||'').trim();if(!q||busy)return;busy=true;$('#inp').value='';
   add('u',el('div',null,q));
@@ -227,11 +261,11 @@ async function ask(q){
   try{
     
     const h=hist.slice(-6).map(x=>x.r.toUpperCase()+': '+x.t).join('\n');
-    const resp=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang,history:h,q}),signal:AbortSignal.timeout(45000)});if(!resp.ok){let d='';try{d=(await resp.json()).detail||''}catch(e){}throw{code:resp.status+(d?' — '+d:'')}}const r=await resp.json();
+    const resp=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang,history:h,q}),signal:AbortSignal.timeout(55000)});if(!resp.ok){let d='';try{d=(await resp.json()).detail||''}catch(e){}throw{status:resp.status,detail:d}}const r=await resp.json();
     let o;try{const s=r.text,i=s.indexOf('{'),j=s.lastIndexOf('}');o=JSON.parse(s.slice(i,j+1))}catch(e){o={answer:r.text}}
     th.textContent='';th.append(render(o,q));logH('ask',q,o.answer);
     hist.push({r:'user',t:q},{r:'assistant',t:(o.answer||'')+' '+(o.verses||[]).map(v=>v.ref).join(',')});
-  }catch(e){th.textContent=t().err+(e&&e.code?' ['+e.code+']':'')}
+  }catch(e){th.textContent=friendlyError(e)}
   busy=false;const box=$('#msgs');box.scrollTop=box.scrollHeight}
 $('#send').onclick=()=>submit();
 $('#inp').addEventListener('keydown',e=>{if(e.key==='Enter')submit()});
@@ -241,18 +275,37 @@ const X={
 hi:{t1:'💬 पूछिए',t2:'🪞 गीता का दर्पण',t3:'🌅 आज का श्लोक',t4:'⚖ आप क्या चुनेंगे?',kr:'कृष्ण का दृष्टिकोण',learn:'आप क्या सीख सकते हैं',listen:'कृष्ण की वाणी सुनिए',ai:'यह गीता की शिक्षाओं पर आधारित AI की व्याख्या है, शास्त्र नहीं।',mq:'आज आपको क्या परेशान कर रहा है? जैसा महसूस हो वैसा लिखिए — मैं उसे दर्पण की तरह आपके सामने रखूँगा।',mph:'आज आप कैसा महसूस कर रहे हैं?',wants:'आप शायद चाहते हैं',show:'मेरा आत्म-चिंतन दिखाइए',f1:'आपकी भावना',f2:'आप क्या चाहते हैं',f3:'क्या छोड़ना चाहेंगे',get:'आज का श्लोक पाइए',wk:'इस हफ़्ते का लक्ष्य: रोज़ एक श्लोक',days:'दिन',pr:'आज का अभ्यास (एक चुनिए)',did:'✅ आज मैंने यह किया',dph:'आज के पाठ को आज़माकर कैसा लगा? लिखिए…',sph:'अपना जवाब या विचार लिखिए…',nsc:'नई स्थिति',gv:'गीता क्या कहती है'},
 en:{t1:'💬 Ask',t2:'🪞 Gita’s Mirror',t3:'🌅 Today’s Shloka',t4:'⚖ What Would You Choose?',kr:'Krishna’s perspective',learn:'What you can learn',listen:'Hear Krishna’s words',ai:'An AI interpretation inspired by the Gita’s teachings, not scripture.',mq:'What is troubling you today? Write what you feel — I will hold it up like a mirror.',mph:'How are you feeling today?',wants:'You may want',show:'Show my reflection',f1:'Your feeling',f2:'What you want',f3:'What you may let go of',get:'Get today’s shloka',wk:'Weekly goal: one shloka every day',days:'days',pr:'Today’s practice (choose one)',did:'✅ I did this today',dph:'How did trying today’s lesson feel? Write here…',sph:'Write your answer or thoughts…',nsc:'New situation',gv:'What the Gita says'},
 hg:{t1:'💬 पूछिए',t2:'🪞 Gita का Mirror',t3:'🌅 आज का Shloka',t4:'⚖ आप क्या choose करेंगे?',kr:'Krishna का perspective',learn:'आप क्या सीख सकते हैं',listen:'Krishna की voice सुनिए',ai:'यह Gita की teachings पर based AI interpretation है, scripture नहीं।',mq:'आज आपको क्या परेशान कर रहा है? जो feel हो वो लिखिए — मैं उसे mirror की तरह आपके सामने रखूँगा।',mph:'आज आप कैसा feel कर रहे हैं?',wants:'आप शायद चाहते हैं',show:'मेरा reflection दिखाइए',f1:'आपकी feeling',f2:'आप क्या चाहते हैं',f3:'क्या छोड़ना चाहेंगे',get:'आज का shloka पाइए',wk:'Weekly goal: रोज़ एक shloka',days:'दिन',pr:'आज की practice (एक चुनिए)',did:'✅ आज मैंने यह किया',dph:'आज का lesson try करके कैसा लगा? लिखिए…',sph:'अपना answer या thoughts लिखिए…',nsc:'नई situation',gv:'Gita क्या कहती है'}};
+Object.assign(X.hi,{moodPick:'आज आप कैसा महसूस कर रहे हैं?',moodWrite:'इनमें से कोई ठीक न लगे तो नीचे अपने शब्दों में लिखें।',customMood:'कुछ और लिखें',audioLanguage:'सुनने की भाषा',audioEnglish:'English',audioHindi:'हिंदी',audioSanskrit:'संस्कृत',hindiAudioInfo:'The Gita Network की हिंदी chapter recordings SoundCloud player में चलेंगी।',sanskritAudioInfo:'संस्कृत श्लोकों की पूरी recitation खोलें — गायक श्री विद्याभूषण।',sanskritOpen:'संस्कृत audio खोलें',audioCredit:'Source खोलें',googleNew:'पहले से account है? Google से sign in करें। पहली बार? Google से जारी रखने पर account अपने-आप बन जाएगा।',authSetup:'Google login चालू करने के लिए Supabase setup अभी बाकी है। तब तक guest के रूप में चलें।',authLoading:'Google login लोड हो रहा है…',authFailed:'Login service लोड नहीं हुई। Page refresh करके फिर कोशिश करें।',authRedirect:'Google sign-in खुल रहा है…',authNew:'पहले से account है तो sign in करें; पहली बार आने पर Google account अपने-आप बना देगा।'});
+Object.assign(X.en,{moodPick:'How are you feeling today?',moodWrite:'If none of these fit, write it in your own words below.',customMood:'Write something else',audioLanguage:'Listening language',audioEnglish:'English',audioHindi:'Hindi',audioSanskrit:'Sanskrit',hindiAudioInfo:'Hindi chapter recordings from The Gita Network play in the SoundCloud player.',sanskritAudioInfo:'Open the full Sanskrit shloka recitation, sung by Sri Vidyabhushana.',sanskritOpen:'Open Sanskrit audio',audioCredit:'Open source',googleNew:'Already have an account? Sign in with Google. New here? Google creates your account when you continue.',authSetup:'Google sign-in still needs Supabase setup. You can continue as a guest for now.',authLoading:'Google sign-in is loading…',authFailed:'The sign-in service did not load. Refresh the page and try again.',authRedirect:'Opening Google sign-in…',authNew:'Existing users sign in with Google; new users get an account automatically.'});
+Object.assign(X.hg,{moodPick:'आज आप कैसा feel कर रहे हैं?',moodWrite:'इनमें से कुछ fit न हो तो नीचे अपने words में लिखें।',customMood:'कुछ और लिखें',audioLanguage:'किस language में सुनें',audioEnglish:'English',audioHindi:'हिंदी',audioSanskrit:'संस्कृत',hindiAudioInfo:'The Gita Network की Hindi chapter recordings SoundCloud player में चलेंगी।',sanskritAudioInfo:'पूरी Sanskrit shloka recitation खोलें — singer Sri Vidyabhushan।',sanskritOpen:'Sanskrit audio खोलें',audioCredit:'Source खोलें',googleNew:'Account है? Google से sign in करें। पहली बार? Google से continue करने पर account अपने-आप बन जाएगा।',authSetup:'Google login के लिए Supabase setup अभी बाकी है। तब तक guest की तरह continue करें।',authLoading:'Google login load हो रहा है…',authFailed:'Login service load नहीं हुई। Page refresh करके फिर try करें।',authRedirect:'Google sign-in खुल रहा है…',authNew:'Existing users Google से sign in करेंगे; नए users का account अपने-आप बनेगा।'});
 const x=k=>(X[lang][k]||X.en[k]);let mode='ask';
 const phm=()=>({ask:t().ph,mir:x('mph'),day:x('dph'),sim:x('sph')})[mode]||'';
+const MOODS={
+  hi:['मुझे तनाव महसूस हो रहा है','मुझे डर लग रहा है','मैं उलझन में हूँ','मेरा मन उदास है','मुझे गुस्सा आ रहा है','मुझे अकेलापन लग रहा है','मुझे कृतज्ञता महसूस हो रही है'],
+  en:['I feel stressed','I feel afraid','I feel confused','I feel sad','I feel angry','I feel lonely','I feel grateful'],
+  hg:['मुझे stress feel हो रहा है','मुझे डर लग रहा है','मैं confused हूँ','मेरा मन उदास है','मुझे गुस्सा आ रहा है','मुझे अकेलापन लग रहा है','मुझे gratitude feel हो रही है']
+};
+function renderMirrorStart(){
+  const p=$('#p-mir');p.textContent='';
+  const card=el('div','m a');card.append(el('div',null,'🪞 '+x('mq')),el('div','lab',x('moodPick')));
+  const grid=el('div','moodGrid');MOODS[lang].forEach(q=>{const b=el('button','opt',q);b.type='button';b.onclick=()=>mir(q);grid.append(b)});
+  const custom=el('button','opt',x('customMood'));custom.type='button';custom.onclick=()=>$('#inp').focus();grid.append(custom);
+  card.append(grid,el('p','tr',x('moodWrite')));p.append(card)
+}
 async function api(m,q,cx){
-  const r=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:m,lang,q,ctx:cx}),signal:AbortSignal.timeout(60000)});
-  if(!r.ok){let d='';try{d=(await r.json()).detail||''}catch(e){}throw{code:r.status+(d?' — '+d:'')}}
+  const r=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:m,lang,q,ctx:cx}),signal:AbortSignal.timeout(55000)});
+  if(!r.ok){let d='';try{d=(await r.json()).detail||''}catch(e){}throw{status:r.status,detail:d}}
   const s=(await r.json()).text;return JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1))}
 async function job(f){if(busy)return;busy=true;const w=add('a',el('div','dots'));w.firstChild.append(el('span',null,'🪔'),el('span',null,'🪔'),el('span',null,'🪔'));
-  try{const n=await f();w.textContent='';w.append(n)}catch(e){w.textContent=t().err+(e&&e.code?' ['+e.code+']':'')}
+  try{const n=await f();w.textContent='';w.append(n)}catch(e){w.textContent=friendlyError(e)}
   busy=false;$('#msgs').scrollTop=1e9}
-function tabs(){const b=$('#tabs');b.textContent='';[['ask','t1'],['mir','t2'],['day','t3'],['sim','t4'],['lis','t5'],['map','t6'],['me','t7']].forEach(([k,n])=>{const bt=el('button',k===mode?'on':'',x(n));bt.onclick=()=>openTab(k);b.append(bt)});$('#inp').placeholder=phm()}
-function openTab(k){mode=k;document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+k));$('#chips').style.display=k==='ask'?'flex':'none';tabs();
-  if(k==='mir'&&!$('#p-mir').children.length)add('a',el('div',null,'🪞 '+x('mq')));
+function tabs(){const b=$('#tabs');b.textContent='';[['ask','t1'],['mir','t2'],['day','t3'],['sim','t4'],['lis','t5'],['map','t6'],['me','t7']].forEach(([k,n])=>{const bt=el('button',k===mode?'on':'',x(n));bt.type='button';bt.setAttribute('aria-current',k===mode?'page':'false');bt.onclick=()=>openTab(k);b.append(bt)});$('#inp').placeholder=phm()}
+function setNavOpen(open){const nav=$('#tabs'),backdrop=$('#navBackdrop'),toggle=$('#menuToggle');if(!nav||!backdrop||!toggle)return;nav.classList.toggle('open',open);backdrop.hidden=!open;toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'Close menu':'Open menu');toggle.textContent=open?'×':'☰'}
+$('#menuToggle').onclick=()=>setNavOpen(!$('#tabs').classList.contains('open'));
+$('#navBackdrop').onclick=()=>setNavOpen(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setNavOpen(false)});
+function openTab(k){setNavOpen(false);mode=k;document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+k));$('#chips').style.display=k==='ask'?'flex':'none';tabs();
+  if(k==='mir'&&!$('#p-mir').children.length)renderMirrorStart();
   if(k==='day')renderDay();if(k==='lis')renderLis();if(k==='map')renderMap();if(k==='me')renderMe();$('#bar').style.display=['lis','map','me'].includes(k)?'none':'flex';
   if(k==='sim'&&!$('#p-sim').children.length)newSim()}
 function submit(){const v=$('#inp').value;if(mode==='ask')ask(v);else if(mode==='mir')mir(v);else if(mode==='day')dayRef(v);else simSay(v)}
@@ -299,20 +352,30 @@ Object.assign(X.hi,{t5:'🎧 सुनिए',t6:'🗺 गीता यात्
 Object.assign(X.en,{t5:'🎧 Listen',t6:'🗺 Gita Journey',t7:'👤 My Space',lisT:'Full Gita — Audiobook (English)',lisN:'Public-domain recording by LibriVox volunteers (Sir Edwin Arnold’s translation). Several readers; Sanskrit names may sound unfamiliar. It resumes where you stopped.',intro:'Introduction',chap:'Chapter',lisc:'Listen to this chapter',read:'Read this chapter',lessons:'Lessons',keyv:'Key shlokas',verses:'verses',mapH:'Tap a chapter',hist:'Your history',none:'Nothing here yet.',clr:'Clear history',acct:'Account',em:'Email',pw:'Password (min 8 characters)',li:'Log in',su:'Sign up',lo:'Log out',dc:'Delete my cloud data',conf:'Check your email to confirm.',priv:'Your history and progress stay on this device; if you log in they are saved to your private account. Your messages are sent to Google Gemini to generate answers.',as:'Logged in as',spd:'Speed'});
 const CH=[['अर्जुनविषादयोग','Arjuna Vishada Yoga',47,['1.1','1.28','1.47']],['सांख्ययोग','Sankhya Yoga',72,['2.7','2.14','2.20','2.47','2.62']],['कर्मयोग','Karma Yoga',43,['3.19','3.21','3.35']],['ज्ञानकर्मसंन्यासयोग','Jnana Karma Sanyasa Yoga',42,['4.7','4.8','4.38']],['कर्मसंन्यासयोग','Karma Sanyasa Yoga',29,['5.10','5.18']],['ध्यानयोग','Dhyana Yoga',47,['6.5','6.17','6.35']],['ज्ञानविज्ञानयोग','Jnana Vijnana Yoga',30,['7.14','7.19']],['अक्षरब्रह्मयोग','Akshara Brahma Yoga',28,['8.5','8.7']],['राजविद्याराजगुह्ययोग','Raja Vidya Raja Guhya Yoga',34,['9.22','9.26','9.34']],['विभूतियोग','Vibhuti Yoga',42,['10.8','10.20']],['विश्वरूपदर्शनयोग','Vishvarupa Darshana Yoga',55,['11.32','11.55']],['भक्तियोग','Bhakti Yoga',20,['12.13','12.15']],['क्षेत्रक्षेत्रज्ञविभागयोग','Kshetra Kshetrajna Vibhaga Yoga',35,['13.8','13.28']],['गुणत्रयविभागयोग','Gunatraya Vibhaga Yoga',27,['14.5','14.22','14.26']],['पुरुषोत्तमयोग','Purushottama Yoga',20,['15.7','15.15']],['दैवासुरसम्पद्विभागयोग','Daivasura Sampad Vibhaga Yoga',24,['16.1','16.21']],['श्रद्धात्रयविभागयोग','Shraddhatraya Vibhaga Yoga',28,['17.15','17.20']],['मोक्षसंन्यासयोग','Moksha Sanyasa Yoga',78,['18.46','18.63','18.66','18.78']]];
 let D=ls.get('gs_data')||{};D.hist=D.hist||[];D.pos=D.pos||{c:0,s:0};D.done=D.done||[];D.u=D.u||0;
-const CF=window.GS_CONFIG||{};let sb=null,uid=null,uem='',pt=null,lp=0;
+const CF=window.GS_CONFIG||{};let sb=null,uid=null,uem='',pt=null,lp=0,authState='unconfigured';
+function refreshAuthPrompt(){const hint=$('#introAuthHint');if(!hint)return;hint.textContent=sb?x('authNew'):authState==='loading'?x('authLoading'):authState==='failed'?x('authFailed'):x('authSetup')}
 function save(){D.u=Date.now();ls.set('gs_data',D);if(uid){clearTimeout(pt);pt=setTimeout(push,4000)}}
 function logH(m,q,a){D.hist.unshift({m,q:String(q||'').slice(0,300),a:String(a||'').slice(0,600),ts:Date.now()});D.hist=D.hist.slice(0,150);save()}
 async function push(){if(!sb||!uid)return;try{await sb.from('user_data').upsert({user_id:uid,data:D,updated_at:new Date().toISOString()})}catch(e){}}
 async function pull(){try{const {data}=await sb.from('user_data').select('data').eq('user_id',uid).maybeSingle();
   if(data&&data.data&&(data.data.u||0)>(D.u||0)){D=Object.assign({hist:[],pos:{c:0,s:0},done:[]},data.data);ls.set('gs_data',D)}else await push()}catch(e){}}
-async function setU(ss){const n=ss&&ss.user?ss.user.id:null;uem=ss&&ss.user?ss.user.email:'';if(n===uid)return;uid=n;if(uid)await pull();if(mode==='me')renderMe()}
-if(CF.supabaseUrl&&CF.supabaseKey){const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
-  s.onload=()=>{sb=supabase.createClient(CF.supabaseUrl,CF.supabaseKey);sb.auth.getSession().then(({data})=>setU(data.session));sb.auth.onAuthStateChange((_e,ss)=>setU(ss))};document.head.append(s)}
-async function auth(kind,e,p,msg){if(!e||p.length<8){msg.textContent=x('pw');return}
-  try{const r=kind==='up'?await sb.auth.signUp({email:e,password:p}):await sb.auth.signInWithPassword({email:e,password:p});
-    msg.textContent=r.error?r.error.message:(kind==='up'&&!r.data.session?x('conf'):'✓')}catch(er){msg.textContent=t().err}}
+async function setU(ss){const n=ss&&ss.user?ss.user.id:null;uem=ss&&ss.user?ss.user.email:'';if(n===uid)return;uid=n;if(uid){await pull();if($('#intro').classList.contains('on'))enterApp()}if(mode==='me')renderMe()}
+async function googleSignIn(msg){
+  if(!sb){msg.textContent=authState==='loading'?x('authLoading'):authState==='failed'?x('authFailed'):x('authSetup');return}
+  msg.textContent=x('authLoading');
+  try{const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin}});if(error)msg.textContent=error.message||x('authFailed');else msg.textContent=x('authRedirect')}
+  catch(e){msg.textContent=x('authFailed')}
+}
+$('#googleGo').onclick=()=>googleSignIn($('#introAuthHint'));
+if(CF.supabaseUrl&&CF.supabaseKey){authState='loading';const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
+  s.onload=()=>{try{sb=window.supabase.createClient(CF.supabaseUrl,CF.supabaseKey);authState='ready';refreshAuthPrompt();if(mode==='me')renderMe();sb.auth.getSession().then(({data})=>setU(data.session)).catch(()=>{});sb.auth.onAuthStateChange((_e,ss)=>setU(ss))}catch(e){authState='failed';refreshAuthPrompt();if(mode==='me')renderMe()}};
+  s.onerror=()=>{authState='failed';refreshAuthPrompt();if(mode==='me')renderMe()};document.head.append(s)}
+else authState='unconfigured';
 /* audiobook */
 const AU=$('#au'),AUF=n=>'https://www.archive.org/download/bhagavad_gita_0803_librivox/bhagavadgita_'+String(n).padStart(2,'0')+'_64kb.mp3';
+const HINDI_AUDIO_PAGE=n=>'https://thegita.net/adhyay-'+n+'-gita-audio-in-hindi/';
+const HINDI_AUDIO_PLAYLIST='https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Fusers%2F192197262&color=%23f2c46d&auto_play=false&hide_related=true&show_comments=false&show_reposts=false&show_user=true&visual=true';
+const SANSKRIT_AUDIO_PAGE='https://www.bhagavad-gita.us/the-bhagavad-gita-in-audio-sanskrit/';
 const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
 function load(n,s,go){D.pos={c:n,s:s||0};AU.src=AUF(n);AU.onloadedmetadata=()=>{AU.onloadedmetadata=null;if(s)AU.currentTime=s};if(go)AU.play().catch(()=>{});save();syncUI()}
 const playCh=n=>load(n,0,true);
@@ -320,17 +383,39 @@ AU.addEventListener('timeupdate',()=>{syncUI();if(Date.now()-lp>5000){lp=Date.no
 AU.addEventListener('pause',()=>{D.pos.s=AU.currentTime;save();syncUI()});AU.addEventListener('play',syncUI);
 AU.addEventListener('ended',()=>{const c=D.pos.c;if(c>0&&!D.done.includes(c))D.done.push(c);save();if(c<18)playCh(c+1)});
 function syncUI(){const r=$('#lr');if(!r)return;r.max=AU.duration||1;r.value=AU.currentTime||0;$('#lt').textContent=fmt(AU.currentTime)+' / '+fmt(AU.duration);$('#lp').textContent=AU.paused?'▶':'⏸';$('#lc').textContent=D.pos.c?x('chap')+' '+D.pos.c+' · '+CH[D.pos.c-1][1]:x('intro')}
-function renderLis(){const p=$('#p-lis');if(p.children.length){syncUI();return}
-  if(!AU.src)load(D.pos.c||0,D.pos.s||0,false);
-  const c=el('div','m a'),lc=el('div','sa'),r=document.createElement('input'),lt=el('div','tr'),ct=el('div','ctl');
-  lc.id='lc';lt.id='lt';r.type='range';r.id='lr';r.min=0;r.step=1;r.value=0;r.oninput=()=>{AU.currentTime=+r.value};
-  const B=(l,f,id)=>{const b=el('button',null,l);b.onclick=f;if(id)b.id=id;return b};
-  ct.append(B('⏮',()=>load(Math.max(0,D.pos.c-1),0,true)),B('−15',()=>{AU.currentTime=Math.max(0,AU.currentTime-15)}),B('▶',()=>{AU.paused?AU.play().catch(()=>{}):AU.pause()},'lp'),B('+15',()=>{AU.currentTime+=15}),B('⏭',()=>load(Math.min(18,D.pos.c+1),0,true)));
-  const sp=el('select','f'),cs=el('select','f');
-  [.75,1,1.25,1.5,2].forEach(v=>{const o=el('option',null,x('spd')+' '+v+'×');o.value=v;if(v===1)o.selected=true;sp.append(o)});sp.onchange=()=>{AU.playbackRate=+sp.value};
-  for(let i=0;i<=18;i++){const o=el('option',null,i?x('chap')+' '+i+' · '+CH[i-1][1]:x('intro'));o.value=i;if(i===D.pos.c)o.selected=true;cs.append(o)}cs.onchange=()=>playCh(+cs.value);
-  const a=el('a',null,'LibriVox');a.href='https://librivox.org/bhagavad-gita-by-sir-edwin-arnold/';a.target='_blank';a.rel='noopener noreferrer';
-  c.append(el('div','lab',x('lisT')),lc,r,lt,ct,cs,sp,el('div','tr',x('lisN')),a);p.append(c);syncUI()}
+function renderLis(){
+  const p=$('#p-lis');p.textContent='';const c=el('div','m a');
+  const language=el('select','f');language.setAttribute('aria-label',x('audioLanguage'));
+  [['en','audioEnglish'],['hi','audioHindi'],['sa','audioSanskrit']].forEach(([v,k])=>{const o=el('option',null,x(k));o.value=v;language.append(o)});
+  const audioLang=D.audioLang||'en';language.value=audioLang;
+  language.onchange=()=>{D.audioLang=language.value;save();if(language.value!=='en')AU.pause();renderLis()};
+  c.append(el('div','lab',x('audioLanguage')),language);
+  const chapter=el('select','f');chapter.setAttribute('aria-label',x('chap'));
+  if(audioLang==='en'){
+    const chosen=Number(D.audioChapter??D.pos.c??0);
+    if(!AU.src||(D.audioChapter!=null&&D.audioChapter!==D.pos.c))load(chosen,chosen===D.pos.c?D.pos.s:0,false);
+    const lc=el('div','sa'),r=document.createElement('input'),lt=el('div','tr'),ct=el('div','ctl');
+    lc.id='lc';lt.id='lt';r.type='range';r.id='lr';r.min=0;r.step=1;r.value=0;r.oninput=()=>{AU.currentTime=+r.value};
+    const B=(l,f,id)=>{const b=el('button',null,l);b.onclick=f;if(id)b.id=id;return b};
+    ct.append(B('⏮',()=>load(Math.max(0,D.pos.c-1),0,true)),B('−15',()=>{AU.currentTime=Math.max(0,AU.currentTime-15)}),B('▶',()=>{AU.paused?AU.play().catch(()=>{}):AU.pause()},'lp'),B('+15',()=>{AU.currentTime+=15}),B('⏭',()=>load(Math.min(18,D.pos.c+1),0,true)));
+    const speed=el('select','f');[.75,1,1.25,1.5,2].forEach(v=>{const o=el('option',null,x('spd')+' '+v+'×');o.value=v;if(v===(D.speed||1))o.selected=true;speed.append(o)});speed.onchange=()=>{AU.playbackRate=+speed.value;D.speed=+speed.value;save()};
+    for(let i=0;i<=18;i++){const o=el('option',null,i?x('chap')+' '+i+' · '+CH[i-1][1]:x('intro'));o.value=i;if(i===chosen)o.selected=true;chapter.append(o)}chapter.onchange=()=>{D.audioChapter=+chapter.value;save();playCh(+chapter.value)};
+    const a=el('a','rb','LibriVox');a.href='https://librivox.org/bhagavad-gita-by-sir-edwin-arnold/';a.target='_blank';a.rel='noopener noreferrer';
+    c.append(el('div','lab',x('lisT')),lc,r,lt,ct,chapter,speed,el('div','tr',x('lisN')),a);p.append(c);syncUI();return
+  }
+  const selected=Number(D.audioChapter||D.pos.c||1);for(let i=1;i<=18;i++){const o=el('option',null,x('chap')+' '+i+' · '+CH[i-1][1]);o.value=i;if(i===selected)o.selected=true;chapter.append(o)}
+  chapter.onchange=()=>{D.audioChapter=+chapter.value;save();renderLis()};c.append(chapter);
+  if(audioLang==='hi'){
+    c.append(el('div','tr',x('hindiAudioInfo')));
+    const frame=document.createElement('iframe');frame.className='audioFrame';frame.title='Hindi Bhagavad Gita audio chapters';frame.loading='lazy';frame.allow='autoplay';frame.referrerPolicy='strict-origin-when-cross-origin';frame.src=HINDI_AUDIO_PLAYLIST;c.append(frame);
+    const a=el('a','rb audioSource',x('audioHindi')+' · '+CH[selected-1][1]);a.href=HINDI_AUDIO_PAGE(selected);a.target='_blank';a.rel='noopener noreferrer';c.append(a);
+    const source=el('a','rb audioSource',x('audioCredit'));source.href='https://thegita.net/audio-tracks-of-gita-in-hindi/';source.target='_blank';source.rel='noopener noreferrer';c.append(source)
+  }else{
+    c.append(el('div','tr',x('sanskritAudioInfo')));
+    const a=el('a','rb audioSource',x('sanskritOpen')+' · '+CH[selected-1][1]);a.href=SANSKRIT_AUDIO_PAGE;a.target='_blank';a.rel='noopener noreferrer';c.append(a)
+  }
+  p.append(c)
+}
 /* journey map */
 function renderMap(){const p=$('#p-map');if(p.children.length){markMap();return}
   const pn=el('div');pn.id='chp';p.append(pn);const b=el('div','m a mapbox');b.append(el('div','lab',x('mapH')));
@@ -343,21 +428,20 @@ function renderMap(){const p=$('#p-map');if(p.children.length){markMap();return}
 function markMap(){document.querySelectorAll('#p-map .nd').forEach(g=>{const i=+g.dataset.i;g.classList.toggle('done',D.done.includes(i+1));g.querySelector('.l').textContent=lang==='hi'?CH[i][0]:CH[i][1]})}
 async function openCh(i){const c=CH[i],pn=$('#chp');pn.className='m a';pn.textContent='';
   pn.append(el('div','ref',x('chap')+' '+(i+1)+' · '+c[2]+' '+x('verses')),el('div','sa',lang==='hi'?c[0]:c[1]));
-  const l=el('button','rb','▶ '+x('lisc'));l.onclick=()=>{playCh(i+1);openTab('lis')};
+  const l=el('button','rb','▶ '+x('lisc'));l.onclick=()=>{D.audioChapter=i+1;save();if((D.audioLang||'en')==='en')playCh(i+1);openTab('lis')};
   const r=el('a','rb','📖 '+x('read'));r.href='https://bhagavadgita.io/chapter/'+(i+1);r.target='_blank';r.rel='noopener noreferrer';
   const info=el('div','dots');info.append(el('span',null,'🪔'),el('span',null,'🪔'),el('span',null,'🪔'));pn.append(l,r,info);$('#msgs').scrollTop=0;
   const k='gs_ch_'+lang+(i+1);let o=ls.get(k);
   try{if(!o){o=await api('chapter',String(i+1),c[3]);ls.set(k,o)}
     const n=el('div');n.append(el('p',null,o.theme||''),el('div',null,o.summary||''),el('div','lab',x('lessons')));
     (o.lessons||[]).forEach(s=>n.append(el('div',null,'• '+s)));n.append(el('div','lab',x('keyv')));(o.key||[]).forEach(v=>n.append(verseCard(v)));info.replaceWith(n)}
-  catch(e){info.replaceWith(el('div',null,t().err+(e&&e.code?' ['+e.code+']':'')))}}
+  catch(e){info.replaceWith(el('div',null,friendlyError(e)))}}
 /* my space */
 function renderMe(){const p=$('#p-me');p.textContent='';
-  if(sb){const c=el('div','m a'),msg=el('div','tr');c.append(el('div','lab',x('acct')));
+  {const c=el('div','m a'),msg=el('div','tr');c.append(el('div','lab',x('acct')));
     if(uid){c.append(el('div',null,x('as')+' '+uem));const o=el('button','rb',x('lo'));o.onclick=()=>sb.auth.signOut();
       const d=el('button','rb',x('dc'));d.onclick=async()=>{try{await sb.from('user_data').delete().eq('user_id',uid)}catch(e){}msg.textContent='✓'};c.append(o,d)}
-    else{const e=el('input','f');e.type='email';e.placeholder=x('em');e.autocomplete='email';const w=el('input','f');w.type='password';w.placeholder=x('pw');w.autocomplete='current-password';
-      const a=el('button','rb',x('li')),b=el('button','rb',x('su'));a.onclick=()=>auth('in',e.value,w.value,msg);b.onclick=()=>auth('up',e.value,w.value,msg);c.append(e,w,a,b)}
+    else{const a=el('button','rb',t().googleGo);a.type='button';a.onclick=()=>googleSignIn(msg);c.append(a);msg.textContent=sb?x('authNew'):authState==='loading'?x('authLoading'):authState==='failed'?x('authFailed'):x('authSetup')}
     c.append(msg);p.append(c)}
   const h=el('div','m a');h.append(el('div','lab',x('hist')));if(!D.hist.length)h.append(el('div',null,x('none')));
   D.hist.slice(0,60).forEach(r=>{const d=el('div','hrow');d.append(el('div','tr',new Date(r.ts).toLocaleString()+' · '+({ask:'💬',mir:'🪞',day:'🌅',sim:'⚖'})[r.m]),el('div',null,r.q),el('div','tr',r.a));h.append(d)});
