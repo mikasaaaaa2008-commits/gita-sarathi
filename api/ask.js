@@ -17,7 +17,7 @@ module.exports = async (req, res) => {
     prompt = sys(lg) + '\n\nCONVERSATION SO FAR:\n' + String(history || '(none)').slice(-3000) + '\n\nUSER: ' + q.slice(0, 1200);
   }
   try {
-    const r = await call(TEXT, { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 4096 } });
+    const r = await call(TEXT, { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', maxOutputTokens: ['chapter', 'choose', 'mirrorsum'].includes(mode) ? 3072 : 2048 } });
     if (!r.ok) return res.status(r.status).json({ error: 'upstream', detail: r.detail });
     const parts = r.data.candidates?.[0]?.content?.parts || [];
     const text = parts.filter(p => !p.thought).map(p => p.text || '').join('').trim();

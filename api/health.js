@@ -10,6 +10,7 @@ module.exports = async (req, res) => {
   if (!k) {
     return res.status(200).json({ ...info, problem: 'GEMINI_API_KEY is missing. Add it in Vercel (Settings > Environment Variables) and then Redeploy.' });
   }
+  const t0 = Date.now();
   const r = await call(TEXT, { contents: [{ role: 'user', parts: [{ text: 'Reply with the single word: ok' }] }] }, { totalMs: 15000, perAttemptMs: 8000 });
-  res.status(200).json({ ...info, geminiWorks: r.ok, model: r.model || null, geminiStatus: r.ok ? 200 : r.status, geminiMessage: r.ok ? null : r.detail });
+  res.status(200).json({ ...info, geminiWorks: r.ok, replyMs: Date.now() - t0, model: r.model || null, geminiStatus: r.ok ? 200 : r.status, geminiMessage: r.ok ? null : r.detail });
 };
