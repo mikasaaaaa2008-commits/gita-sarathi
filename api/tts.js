@@ -1,14 +1,17 @@
+const guard = require('./_guard.js');
 const { call, TTS } = require('./_gem.js');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).end();
+  if (guard(req, res, 8)) return;
   if (!process.env.GEMINI_API_KEY) return res.status(503).json({ error: 'missing key' });
-  const text = String((req.body || {}).text || '').slice(0, 600);
+  const kr = (req.body || {}).voice === 'krishna';
+  const text = String((req.body || {}).text || '').slice(0, kr ? 700 : 600);
   if (!text) return res.status(400).end();
   try {
     const r = await call(TTS, {
-      contents: [{ parts: [{ text: 'Say slowly, in a calm, devotional, melodious voice: ' + text }] }],
-      generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } } } }
+      contents: [{ parts: [{ text: (kr ? 'Speak as a calm, loving, wise guide, slowly and gently, with warmth and a soft smile in the voice: ' : 'Say slowly, in a calm, devotional, melodious voice: ') + text }] }],
+      generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: kr ? 'Gacrux' : 'Kore' } } } }
     });
     if (!r.ok) return res.status(r.status).json({ error: 'upstream', detail: r.detail });
     const pcm = Buffer.from(r.data.candidates[0].content.parts[0].inlineData.data, 'base64');
