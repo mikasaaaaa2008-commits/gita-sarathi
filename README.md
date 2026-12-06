@@ -21,9 +21,10 @@ AI जवाब Google Gemini के **फ्री API** से आते ह�
 - माइक के लिए साइट https पर खुलनी चाहिए (Vercel पर अपने आप होती है) और ब्राउज़र में माइक की अनुमति देनी होगी।
 - Listen tab में English LibriVox player, Hindi SoundCloud chapter playlist, और Sanskrit का chapter selector + inline audio player है। Sanskrit recording Sri Vidyabhushana की है; audio मूल स्रोत से stream होता है और साइट पर copy करके host नहीं किया गया है।
 - Generated Hindi and English speech use India-style pronunciation prompts. Sanskrit full-chapter listening uses a recorded Sanskrit recitation source; the short AI verse voice is generated and may pronounce Sanskrit differently from a trained reciter.
-- The muted looping background video is `assets/gita-background.mp4`. The old animated canvas is removed; a plain dark background shows until the video loads.
+- The muted looping background video is `assets/gita-background.mp4` (about 0.6 MB). `assets/gita-bg-poster.jpg` is its first frame and shows instantly while the video loads, so there is no blank wait.
+- The Listen player picture is `assets/listen-cover.jpg`. To change it, upload a new image with the same file name.
 
-- Gemini model names change over time. The server tries Gemini 3.8 Flash first, then fallback Flash models automatically. To force one, add an Environment Variable named `GEMINI_MODEL` in Vercel (check names at ai.google.dev/gemini-api/docs/models).
+- Gemini model names change over time. The server tries `gemini-3.5-flash-lite` first (fastest), then `gemini-3.8-flash`, `gemini-3.6-flash` and `gemini-3.1-flash-lite` automatically. `gemini-2.5-flash` was removed because new keys can no longer use it. To force one model, add an Environment Variable named `GEMINI_MODEL` in Vercel (check names at ai.google.dev/gemini-api/docs/models), then redeploy.
 
 ---
 ## Google login + cloud sync (optional)

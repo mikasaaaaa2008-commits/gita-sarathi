@@ -9,13 +9,15 @@
 <meta property="og:description" content="Describe your situation and receive the right Bhagavad Gita shloka, with meaning and recitation, in Hindi or English.">
 <meta name="theme-color" content="#0b0a1a">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Inner Kurukshetra","url":"https://gita-sarathi-tawny.vercel.app/","applicationCategory":"EducationalApplication","inLanguage":["hi","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free Bhagavad Gita AI guide that finds the right shloka for your situation, with Sanskrit text, meaning and audio recitation."}</script>
+<link rel="preload" as="image" href="/assets/gita-bg-poster.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0b0a1a;--card:rgba(255,236,190,.07);--gold:#f2c46d;--gold2:#ffdf9e;--txt:#f3ead7;--mut:#b9ad94;--line:rgba(242,196,109,.28);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *,*:before,*:after{box-sizing:inherit}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--txt);font-family:'Tiro Devanagari Hindi','Cormorant Garamond',Georgia,serif;overflow:hidden}
-#bgVideo{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;filter:brightness(.66) saturate(.92);background:var(--bg);opacity:0;transition:opacity .35s ease}
+#bgVideo{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;filter:brightness(.66) saturate(.92);background:var(--bg)}
 body.video-ready #bgVideo{opacity:1}
 .scr{position:relative;z-index:1;height:100%;display:none;flex-direction:column}
 .scr.on{display:flex}
@@ -117,13 +119,14 @@ input[type=range]{width:100%;accent-color:#ffb347;margin:.6rem 0}
 .tk{padding:.15rem 0;color:var(--mut)}.tk.ok{color:var(--gold2)}
 .plArt{border-radius:14px;overflow:hidden;margin-bottom:.7rem;border:1px solid var(--line)}
 .plArt svg{display:block;width:100%;height:auto}
+.plArt img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:50% 18%}
 .plArt .wheel{transform-box:fill-box;transform-origin:center;animation:wheelspin 16s linear infinite}
 @keyframes wheelspin{to{transform:rotate(360deg)}}
 </style><script src="config.js"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
-<video id="bgVideo" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1">
+<video id="bgVideo" autoplay muted loop playsinline preload="auto" poster="/assets/gita-bg-poster.jpg" aria-hidden="true" tabindex="-1">
   <source src="/assets/gita-background.mp4" type="video/mp4">
 </video>
 
@@ -412,8 +415,28 @@ function refreshAuthPrompt(){const hint=$('#introAuthHint');if(!hint)return;hint
 function save(){D.u=Date.now();ls.set('gs_data',D);if(uid){clearTimeout(pt);pt=setTimeout(push,4000)}}
 function logH(m,q,a){D.hist.unshift({m,q:String(q||'').slice(0,300),a:String(a||'').slice(0,600),ts:Date.now()});D.hist=D.hist.slice(0,150);save()}
 async function push(){if(!sb||!uid)return;try{await sb.from('user_data').upsert({user_id:uid,data:D,updated_at:new Date().toISOString()})}catch(e){}}
-async function pull(){try{const {data}=await sb.from('user_data').select('data').eq('user_id',uid).maybeSingle();
-  if(data&&data.data&&(data.data.u||0)>(D.u||0)){D=Object.assign({hist:[],pos:{c:0,s:0},done:[]},data.data);ls.set('gs_data',D)}else await push()}catch(e){}}
+function mergeData(l,c){
+  l=l||{};c=c||{};
+  const n=(l.u||0)>=(c.u||0)?l:c,o=n===l?c:l;
+  const m=Object.assign({},o,n);
+  const seen=new Set(),h=[];
+  [].concat(l.hist||[],c.hist||[]).sort((x,y)=>(y.ts||0)-(x.ts||0)).forEach(e=>{const k=(e.ts||0)+'|'+e.m+'|'+e.q;if(!seen.has(k)){seen.add(k);h.push(e)}});
+  m.hist=h.slice(0,150);
+  m.done=[...new Set([].concat(l.done||[],c.done||[]))].sort((a,b)=>a-b);
+  m.visits=[...new Set([].concat(l.visits||[],c.visits||[]))].sort().slice(-400);
+  m.pos=n.pos||o.pos||{c:0,s:0};
+  m.u=Math.max(l.u||0,c.u||0);
+  return m}
+async function pull(){try{const {data,error}=await sb.from('user_data').select('data').eq('user_id',uid).maybeSingle();if(error)return;
+  const cloud=data&&data.data;
+  if(!cloud){await push();return}
+  const merged=mergeData(D,cloud),changed=JSON.stringify(merged)!==JSON.stringify(D),same=JSON.stringify(merged)===JSON.stringify(cloud);
+  if(changed){D=Object.assign({hist:[],pos:{c:0,s:0},done:[]},merged);ls.set('gs_data',D);if(mode==='me')try{renderMe()}catch(e){}}
+  if(!same)await push()}catch(e){}}
+/* keep several devices in step: refresh when the tab/app comes back, and every 40 s while it is open */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sb&&uid)pull()});
+window.addEventListener('focus',()=>{if(sb&&uid)pull()});
+setInterval(()=>{if(!document.hidden&&sb&&uid)pull()},40000);
 async function setU(ss){const n=ss&&ss.user?ss.user.id:null;uem=ss&&ss.user?ss.user.email:'';if(n===uid)return;uid=n;if(uid){await pull();if($('#intro').classList.contains('on'))enterApp()}if(mode==='me')renderMe()}
 async function googleSignIn(msg){
   if(!sb){msg.textContent=authState==='loading'?x('authLoading'):authState==='failed'?x('authFailed'):x('authSetup');return}
@@ -610,7 +633,7 @@ function streakHero(){const s=streak(),w=el('div','streakHero'),top=el('div','sh
 function taskList(st){const w=el('div','tasks'),L=[[1,'tk1'],[st.pick>=0,'tk2'],[st.done,'tk3'],[st.ref,'tk4']],n=L.filter(a=>a[0]).length;
   w.append(el('div','lab',x('taskH')+' · '+n+'/4'));L.forEach(([ok,k])=>w.append(el('div','tk'+(ok?' ok':''),(ok?'✅ ':'⬜ ')+x(k))));return w}
 const CHT=['The Yoga of Arjuna’s Dejection','The Yoga of Knowledge (Sankhya)','The Yoga of Action','The Yoga of Knowledge and Renunciation of Action','The Yoga of Renunciation','The Yoga of Meditation','The Yoga of Knowledge and Realization','The Yoga of the Imperishable Brahman','The Yoga of Royal Knowledge and Royal Secret','The Yoga of Divine Glories','The Yoga of the Universal Form','The Yoga of Devotion','The Yoga of the Field and the Knower of the Field','The Yoga of the Three Gunas','The Yoga of the Supreme Person','The Yoga of Divine and Demonic Natures','The Yoga of the Three Kinds of Faith','The Yoga of Liberation through Renunciation'];
-function playerArt(){const d=el('div','plArt');d.innerHTML='<svg viewBox="0 0 360 170" role="img" aria-label="Krishna guiding Arjuna on the chariot at Kurukshetra"><defs><linearGradient id="plSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a2b"/><stop offset=".6" stop-color="#ffd27a"/><stop offset="1" stop-color="#fff0b8"/></linearGradient><radialGradient id="plSun"><stop offset="0" stop-color="#fffbe0"/><stop offset="1" stop-color="#ffdb7a" stop-opacity="0"/></radialGradient><g id="plHorse"><ellipse cx="0" cy="0" rx="22" ry="9"/><path d="M14-5 26-23 34-21 37-14 30-12 22 3Z"/><path d="M-20-3Q-32 0-34 14" fill="none" stroke="#2a0f0a" stroke-width="3"/><path d="M-16 6-18 24M-7 8-8 24M10 8 12 24M18 6 22 22" stroke="#2a0f0a" stroke-width="3" fill="none"/></g></defs><rect width="360" height="170" fill="url(#plSky)"/><circle cx="180" cy="100" r="74" fill="url(#plSun)"/><circle cx="180" cy="100" r="30" fill="#fffbe0"/><path d="M0 128Q60 112 120 126T240 124T360 120V170H0Z" fill="#7a3a1a" opacity=".45"/><rect y="142" width="360" height="28" fill="#2a0f0a"/><g fill="#2a0f0a"><use href="#plHorse" x="56" y="122"/><use href="#plHorse" x="86" y="124"/><use href="#plHorse" x="116" y="122"/><path d="M130 116H170" stroke="#2a0f0a" stroke-width="3"/><path d="M168 104h86v10q0 14-14 14h-58q-14 0-14-14z"/><g class="wheel"><circle cx="212" cy="132" r="20" fill="none" stroke="#2a0f0a" stroke-width="4"/><path d="M212 112V152M192 132H232M198 118L226 146M226 118L198 146" stroke="#2a0f0a" stroke-width="2.5"/></g><path d="M250 104V58" stroke="#2a0f0a" stroke-width="2.5"/><path d="M250 58l26 8-26 8z"/><path d="M184 104q-2-26 6-34 8 8 6 34z"/><circle cx="190" cy="64" r="6"/><path d="M184 59l2-8 4 5 4-5 2 8z"/><path d="M196 80L170 108" stroke="#2a0f0a" stroke-width="3" fill="none"/><path d="M222 104q-2-30 6-38 8 8 6 38z"/><circle cx="228" cy="60" r="6"/><path d="M240 64Q264 86 240 110" stroke="#2a0f0a" stroke-width="3" fill="none"/></g><ellipse cx="192" cy="50" rx="2.5" ry="6" fill="#1fa38a"/></svg>';return d}
+function playerArt(){const d=el('div','plArt');const i=document.createElement('img');i.src='/assets/listen-cover.jpg';i.width=393;i.height=508;i.decoding='async';i.alt='Krishna and Arjuna on the chariot at Kurukshetra';d.append(i);return d}
 
 label();
 </script>

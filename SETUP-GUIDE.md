@@ -1,109 +1,73 @@
-# Inner Kurukshetra: setup guide (for beginners)
+# Inner Kurukshetra: step-by-step guide (for beginners)
 
-Do these parts **in order**. Part 1 fixes Ask, Gita Mirror and What Would You Choose. Part 3 fixes Google login.
-
----
-
-## Part 0: Put the new files on GitHub
-
-1. Open your repository on GitHub.
-2. Click **Add file → Upload files**.
-3. Drag in everything from this folder **except `assets`** (the video did not change). Keep the `api` folder as it is.
-4. Click **Commit changes**. Vercel starts a new deploy by itself (about 1 minute).
+Do the parts **in order**. Each part says what to click. Take your time; nothing here can damage your Gemini key or your data.
 
 ---
 
-## Part 1: Fix "API key not valid" (the Ask / Mirror error)
+## Part 1: Put the new files on GitHub
 
-The error means Google rejected the key stored in Vercel. Make a fresh one:
+Use a laptop or desktop browser (phones make this hard).
 
-1. Go to https://aistudio.google.com/apikey and click **Create API key**. Copy it.
-2. In Vercel open your project → **Settings → Environment Variables**.
-3. Find `GEMINI_API_KEY` → **Edit** → paste the new key. No quotes, no spaces, no extra words. Keep Production and Preview ticked. **Save**.
-4. **Very important:** go to **Deployments → latest one → ⋯ → Redeploy.** Vercel only uses a new key after a redeploy.
-5. Test it: open `https://gita-sarathi-tawny.vercel.app/api/health`
-   - `"geminiWorks": true` means all good.
-   - `"geminiMessage"` shows exactly what Google complained about.
+1. Unzip the folder you downloaded.
+2. Open your repository on github.com.
+3. Click **Add file -> Upload files**.
+4. Open the unzipped folder and drag **everything inside it** into the GitHub page, including the folders `api`, `assets` and `icons`. (Drag the *contents*, not the outer folder.)
+5. Wait until all files show, then click **Commit changes**.
+6. Vercel redeploys on its own. Open Vercel -> your project -> **Deployments** and wait for a green **Ready**.
 
-Never share the key in chats or put it in GitHub. If it was ever in GitHub, delete that key in AI Studio and make a new one.
+## Part 2: Check the AI works
 
----
+1. Vercel -> your project -> **Settings -> Environment Variables**. Make sure `GEMINI_API_KEY` exists (a key from https://aistudio.google.com/apikey). If you change it, you must **Redeploy** (Deployments -> latest -> three dots -> Redeploy).
+2. Open `https://YOUR-SITE/api/health` in your browser.
+3. You want to see `"geminiWorks": true` and `"model": "gemini-3.5-flash-lite"`.
+4. If you see `"geminiStatus": 429`, your free quota is used up: wait, or turn on billing in Google AI Studio. If you see 400 or 403 with a message about the key, make a fresh key and paste it again.
+5. Optional: for the most accurate verse wording (a bit slower), add a variable `GEMINI_MODEL` = `gemini-3.8-flash` in Vercel and Redeploy.
 
-## Part 2: What changed in the app
+## Part 3: Change the web address
 
-- **New name** (shown everywhere). To change it later, edit the line `const BRAND='Inner Kurukshetra';` near the top of the script in `index.html`. Also change the name in the `<title>`, `description` and `og:title` lines at the top of the file.
-- **Gita Mirror:** now answers like a kind counsellor and keeps the conversation going. If the AI is down, it shows the real error instead of a fake generic reply.
-- **Today's Shloka:** use **Previous day / Next day** to browse other days. There are 18 verses in rotation for now.
-- **What Would You Choose?:** write your own problem. You get your options, what to do and avoid, what Krishna would say, a verse, and a follow-up question.
-- **Gita Journey:** a fuller chapter overview, **Read this chapter** (opens verse by verse on your own site) and **Listen to this chapter**.
-- **Listen:** Hindi and Sanskrit now have a player inside the site for all 18 chapters.
+The new name is **Inner Kurukshetra**. The address is a separate setting:
 
-### Please know (honest limits)
-- The Hindi and Sanskrit player uses **your device's built-in voice**: Sanskrit verse first, then the Hindi meaning (Hindi mode). It is not a human reciter, so the pronunciation is not perfect. For real recordings you need audio files you have permission to use (your own recording, or a creator who allows it). When you have them, tell me and I will add them.
-- "Read this chapter" loads verses from a free open Gita data source through your own `/api/gita`. It is for non-commercial use. If you ever plan to earn money from the app, check the licence first.
-- The chapter overview is written by AI (it is labelled as an AI interpretation, not scripture).
+1. Vercel -> your project -> **Settings -> Domains**.
+2. Click **Add**, type `inner-kurukshetra.vercel.app` and click **Add**. If Vercel says it is taken, try `inner-kurukshetra-gita.vercel.app` or similar.
+3. (Nice to have) next to the old address choose **Edit -> Redirect to** the new one, so old links still work.
+4. **Tell me the new address** and I will update `index.html`, `sitemap.xml` and `robots.txt` for you. (They still contain `gita-sarathi-tawny.vercel.app`.)
+5. Then update Supabase (Part 4, step 13) and add the new address in Google Search Console.
+6. Later you can buy your own domain (for example `innerkurukshetra.com`) from any domain seller and add it the same way under Domains.
 
----
+## Part 4: Google login and saving data across devices
 
-## Part 3: Google login with Supabase (you have not set this up yet, that is why login fails)
+Already built into the site. It only needs these accounts set up once:
 
-**A. Create the Supabase project**
-1. Go to https://supabase.com → **Sign in with GitHub** → **New project**.
-2. Choose any name, save the **database password** somewhere safe, pick the nearest region (for example Mumbai), then **Create**. Wait a few minutes.
-3. Open **SQL Editor → New query**, paste everything from `supabase-setup.sql`, click **Run**.
+**A. Supabase**
+1. Go to https://supabase.com -> **Sign in with GitHub** -> **New project**. Pick a name, save the database password somewhere safe, choose the nearest region (Mumbai), click **Create**. Wait a few minutes.
+2. Left menu **SQL Editor -> New query**. Paste everything from `supabase-setup.sql`, click **Run**.
+3. **Project Settings -> API**. Copy the **Project URL** and the **anon / public** key (never a key called `service_role` or `secret`).
+4. On GitHub open `config.js` -> pencil icon. Paste them between the quotes, then **Commit changes**.
 
-**B. Copy two values (these are safe to put in the website)**
-4. Go to **Project Settings → API**. Copy the **Project URL** and the **anon / public** key (it may be called "publishable").
-5. Open `config.js` and paste them between the quotes. Commit it to GitHub.
-   - Never use a key named `service_role` or `secret`.
+**B. Google**
+5. Go to https://console.cloud.google.com and create a project.
+6. **APIs & Services -> OAuth consent screen**: choose **External**, enter app name `Inner Kurukshetra`, your email, save.
+7. **Credentials -> Create credentials -> OAuth client ID -> Web application**.
+8. In Supabase go to **Authentication -> Providers -> Google** and copy the **Callback URL** (looks like `https://xxxx.supabase.co/auth/v1/callback`).
+9. Back in Google, paste it under **Authorized redirect URIs**, click **Create**, and copy the **Client ID** and **Client secret**.
+10. In Supabase paste both into the Google provider, switch it **on**, **Save**.
+11. In Google's OAuth consent screen, if the status is **Testing**, click **Publish app**. Otherwise only a few test users can log in.
 
-**C. Create Google credentials**
-6. Go to https://console.cloud.google.com → create a project.
-7. **APIs & Services → OAuth consent screen:** choose **External**, fill in the app name and your email, and save.
-8. **Credentials → Create credentials → OAuth client ID → Web application.**
-9. In Supabase open **Authentication → Providers → Google**. Copy the **Callback URL** shown there (it looks like `https://xxxx.supabase.co/auth/v1/callback`).
-10. Back in Google, paste that URL under **Authorized redirect URIs**, then **Create**. Copy the **Client ID** and **Client secret**.
-11. In Supabase paste both into the Google provider and switch it **on**. **Save.**
-12. **Important:** in Google's OAuth consent screen, if the status says **Testing**, click **Publish app**. If you do not, only a few test users can log in.
+**C. Tell Supabase your address**
+12. Supabase -> **Authentication -> URL Configuration**.
+13. **Site URL** = your site address. **Redirect URLs** = add `https://YOUR-SITE/**`. Save.
 
-**D. Tell Supabase your website address**
-13. **Authentication → URL Configuration:**
-    - **Site URL:** `https://gita-sarathi-tawny.vercel.app` (use your new domain later)
-    - **Redirect URLs:** add `https://gita-sarathi-tawny.vercel.app/**`
-14. Wait for Vercel to redeploy and try **Sign in with Google**.
+**How the sync works now:** every change is saved to the user's account. When someone logs in on a second device, the two histories are **merged** (nothing is lost). If both devices stay open, they refresh when you switch back to the tab and about every 40 seconds.
 
----
+## Part 5: Pictures: please read
 
-## Part 4: See who is using your app
-
-- **Supabase → Authentication → Users:** every person's email, when they joined and when they last logged in.
-- **SQL Editor:** at the bottom of `supabase-setup.sql` there are ready-made queries (total users, active this week, signed up but never used). Remove the `--` in front of a query and press Run.
-- Only you can see this. Do not share your Supabase login.
-
----
-
-## Part 5: Make your website show up on Google
-
-1. **Google Search Console** (https://search.google.com/search-console). Your site already has a verification file, so open your property.
-2. **Sitemaps** → add `sitemap.xml` → Submit.
-3. **URL Inspection** → paste your site address → **Request indexing**.
-4. Wait. A new site can take a few days to a few weeks. Check with a Google search for `site:gita-sarathi-tawny.vercel.app`.
-5. A custom domain (like `innerkurukshetra.com`) helps a lot. In Vercel go to **Settings → Domains**. After you add one, tell me the domain and I will update the address in `index.html`, `sitemap.xml` and `robots.txt`. You then add the new domain in Search Console too.
-6. Check the name is not already used by someone else: search it on Google and check the domain is free before you commit.
-
----
+- The Krishna and Arjuna picture in the Listen player looks like a modern published devotional painting. Pictures like that are usually copyrighted. For a public site, make sure you have permission, or replace it with a public-domain painting. To replace: upload your new image to GitHub as `assets/listen-cover.jpg` (same name, same folder).
+- The background video is `assets/gita-background.mp4` with its first frame `assets/gita-bg-poster.jpg`. If you ever change the video, make a new poster picture too.
 
 ## Part 6: Security checklist
 
-Already in place:
-- Google handles passwords. Your site never sees or stores them.
-- Row Level Security: each person can only read and edit their own saved data.
-- The Gemini key stays on the server (Vercel). Strict security headers are set in `vercel.json`.
-- Each visitor is rate limited, and only requests from your own site are accepted (best effort).
-
-Please do:
-- Keep keys only in Vercel. Never put them in `config.js` or GitHub.
-- In Google AI Studio, set a **spending limit / quota** on the key.
-- Use a strong password and 2-step verification on GitHub, Vercel, Supabase and Google.
-- Remember that you, as the Supabase owner, can read users' saved history. Say so on the site if you share it widely.
-- The AI is not a replacement for professional help. The prompts tell it to encourage reaching out for support if someone seems in crisis.
+- Keep keys only in Vercel. Never put the Gemini key in GitHub or in `config.js`.
+- In Google AI Studio set a spending limit on your key.
+- Turn on 2-step verification for GitHub, Vercel, Supabase and Google.
+- As Supabase owner you can read users' saved history. Say so on the privacy page.
+- The AI is not a substitute for professional help; the prompts tell it to encourage reaching out if someone seems in crisis.
