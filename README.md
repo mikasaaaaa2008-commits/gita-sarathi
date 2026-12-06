@@ -1,4 +1,8 @@
-# गीता सारथी — पब्लिक वेबसाइट (बिना Claude usage)
+# Inner Kurukshetra — public website (formerly Gita Sarathi)
+
+> **Start with `SETUP-GUIDE.md`** (step-by-step for beginners). `supabase-setup.sql` creates the database table.
+> To check the AI key, open `https://YOUR-SITE/api/health`.
+
 
 AI जवाब Google Gemini के **फ्री API** से आते हैं। API key सर्वर पर छुपी रहती है।
 
