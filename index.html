@@ -101,7 +101,26 @@ input[type=range]{width:100%;accent-color:#ffb347;margin:.6rem 0}
 .nd text.n{fill:#fff;font-size:14px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .nd text.l{fill:#fff7e0;font-size:11px;dominant-baseline:central;paint-order:stroke;stroke:rgba(40,14,8,.85);stroke-width:3px}
 @media (max-width:480px){#chat header b{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.1;font-size:.95rem}#chat header .seg button{padding:.25rem .5rem;font-size:.8rem}}
+
+.streakHero{background:linear-gradient(135deg,rgba(255,150,40,.28),rgba(120,30,10,.35));border:1px solid rgba(255,210,120,.5);border-radius:18px;padding:.9rem;margin-bottom:.7rem}
+.shTop{display:flex;align-items:center;gap:.6rem;justify-content:center}
+.flame{font-size:2rem;animation:flick 1.6s ease-in-out infinite}
+@keyframes flick{50%{transform:scale(1.15) rotate(-4deg)}}
+.shNum{font-size:2.6rem;line-height:1;color:var(--gold2);text-shadow:0 0 18px rgba(255,190,80,.7)}
+.shLab{font-size:.95rem;color:var(--mut);max-width:9ch;line-height:1.2}
+.shRow{display:flex;gap:.3rem;justify-content:space-between;margin:.7rem 0 .5rem}
+.shDay{flex:1;text-align:center;padding:.3rem 0;border-radius:12px;background:rgba(0,0,0,.25);font-size:.72rem;color:var(--mut)}
+.shDay b{display:block;font-size:1rem;font-weight:400}
+.shDay.on{background:rgba(255,190,80,.35);color:#fff}.shDay.now{outline:2px solid var(--gold)}
+.shBar{height:8px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden}.shBar i{display:block;height:100%;background:linear-gradient(90deg,#ffb347,#fff1c1)}
+.tasks{margin-bottom:.6rem;padding:.6rem .8rem;border-radius:14px;background:rgba(0,0,0,.22)}
+.tk{padding:.15rem 0;color:var(--mut)}.tk.ok{color:var(--gold2)}
+.plArt{border-radius:14px;overflow:hidden;margin-bottom:.7rem;border:1px solid var(--line)}
+.plArt svg{display:block;width:100%;height:auto}
+.plArt .wheel{transform-box:fill-box;transform-origin:center;animation:wheelspin 16s linear infinite}
+@keyframes wheelspin{to{transform:rotate(360deg)}}
 </style><script src="config.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <video id="bgVideo" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1">
@@ -176,7 +195,7 @@ function label(){
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t()[e.dataset.t]);
   document.querySelectorAll('[data-lg]').forEach(s=>{s.textContent='';[['hi','हिंदी'],['en','English'],['hg','Hi+En']].forEach(([k,n])=>{const b=el('button',k===lang?'on':'',n);b.onclick=()=>{lang=k;label()};s.append(b)})});
   tabs();if(mode==='mir'&&!mh.some(m=>m.r==='user'))renderMirrorStart();if(mode==='sim'&&!sh.length)newSim();if(mode==='day')renderDay();if(mode==='me')renderMe();if(mode==='lis'&&$('#p-lis').children.length)renderLis();refreshAuthPrompt();document.documentElement.lang=lang==='en'?'en':'hi'}
-function enterApp(){setNavOpen(false);$('#intro').classList.remove('on');$('#chat').classList.add('on');if(!$('#p-ask').children.length)add('a',el('div',null,t().hello))}
+function enterApp(){markVisit();setNavOpen(false);$('#intro').classList.remove('on');$('#chat').classList.add('on');if(!$('#p-ask').children.length)add('a',el('div',null,t().hello))}
 $('#go').onclick=enterApp;
 function add(cls,node){const m=el('div','m '+cls);m.append(node);$('#p-'+mode).append(m);const b=$('#msgs');b.scrollTop=b.scrollHeight;return m}
 const ACH=new Map();let au=null,aub=null;
@@ -226,7 +245,7 @@ async function ask(q){
   try{
     
     const h=hist.slice(-6).map(x=>x.r.toUpperCase()+': '+x.t).join('\n');
-    const resp=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang,history:h,q}),signal:AbortSignal.timeout(55000)});if(!resp.ok){let d='';try{d=(await resp.json()).detail||''}catch(e){}throw{status:resp.status,detail:d}}const r=await resp.json();
+    const r=await postAsk({lang,history:h,q});
     let o;try{const s=r.text,i=s.indexOf('{'),j=s.lastIndexOf('}');o=JSON.parse(s.slice(i,j+1))}catch(e){o={answer:r.text}}
     th.textContent='';th.append(render(o,q));logH('ask',q,o.answer);
     hist.push({r:'user',t:q},{r:'assistant',t:(o.answer||'')+' '+(o.verses||[]).map(v=>v.ref).join(',')});
@@ -260,10 +279,7 @@ function renderMirrorStart(){
   const custom=el('button','opt',x('customMood'));custom.type='button';custom.onclick=()=>$('#inp').focus();grid.append(custom);
   card.append(grid,el('p','tr',x('moodWrite')));p.append(card)
 }
-async function api(m,q,cx){
-  const r=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:m,lang,q,ctx:cx}),signal:AbortSignal.timeout(55000)});
-  if(!r.ok){let d='';try{d=(await r.json()).detail||''}catch(e){}throw{status:r.status,detail:d}}
-  const s=(await r.json()).text;return JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1))}
+async function api(m,q,cx){for(let n=0;n<2;n++){const r=await postAsk({mode:m,lang,q,ctx:cx});try{const s=r.text;return JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1))}catch(e){if(n)throw e}}}
 async function job(f){if(busy)return;busy=true;const w=add('a',el('div','dots'));w.firstChild.append(el('span',null,'🪔'),el('span',null,'🪔'),el('span',null,'🪔'));
   try{const n=await f();w.textContent='';w.append(n)}catch(e){w.textContent=friendlyError(e)}
   busy=false;$('#msgs').scrollTop=1e9}
@@ -322,25 +338,25 @@ const EXTRA_VERSES=[
 ];
 DAILY_BANK.push(...EXTRA_VERSES.map(a=>({ref:a[0],s:a[1],tr:a[2],theme:{hi:a[3],en:a[4]},meaning:{hi:a[5],en:a[6]},actions:{hi:a[7],en:a[8]},thought:{hi:a[9],en:a[10]}})));
 function dailyForDate(date){const day=Math.floor(Date.parse(date+'T00:00:00Z')/86400000),item=DAILY_BANK[((day%DAILY_BANK.length)+DAILY_BANK.length)%DAILY_BANK.length],pick=o=>o[lang]||o.hi;return{theme:pick(item.theme),verse:{ref:item.ref,sanskrit:item.s,translit:item.tr,meaning:pick(item.meaning)},actions:pick(item.actions),thought:pick(item.thought)}}
-function streak(){const dots=[];for(let i=6;i>=0;i--)dots.push(!!(ls.get(dk(ld(new Date(Date.now()-i*864e5))))||{}).heard);
-  let i=6,s=0;if(!dots[i])i--;while(i>=0&&dots[i]){s++;i--}return{dots,s}}
+function streak(){const V=new Set(D.visits||[]),dots=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);dots.push({d,on:V.has(ld(d))})}
+  let s=0;const d=new Date();if(!V.has(ld(d)))d.setDate(d.getDate()-1);while(V.has(ld(d))){s++;d.setDate(d.getDate()-1)}return{dots,s}}
 let dayOff=0;
 const dateOff=n=>{const d=new Date();d.setDate(d.getDate()+n);return ld(d)};
 function renderDay(){const p=$('#p-day');p.textContent='';const s=streak(),dS=dateOff(dayOff),k=dk(dateOff(0)),st=ls.get(k),c=el('div','m a');
-  c.append(el('div','lab',x('wk')),el('div','streak',s.dots.map(d=>d?'●':'○').join(' ')+'   🔥 '+s.s+' '+x('days')));
+  c.append(streakHero());
   const nav=el('div','ctl'),pv=el('button',null,'◀ '+x('prevDay')),nx=el('button',null,x('nextDay')+' ▶'),td=el('button',null,x('today'));
   pv.onclick=()=>{dayOff--;renderDay()};nx.onclick=()=>{dayOff++;renderDay()};td.onclick=()=>{dayOff=0;renderDay()};
   nav.append(pv);if(dayOff!==0)nav.append(td);nav.append(nx);
   c.append(el('div','lab',dS+(dayOff===0?' · '+x('today'):'')),nav);p.append(c);
   if(dayOff!==0){const o=dailyForDate(dS),m=el('div','m a');m.append(el('div','lab',o.theme||''),verseCard(o.verse||{}),el('p',null,o.thought||''),el('div','lab',x('pr')));(o.actions||[]).forEach(a=>m.append(el('div',null,'• '+a)));m.append(el('div','tr',x('dayNote')));p.append(m);return}
   if(!st){const b=el('button','rb',x('get'));b.onclick=()=>{b.disabled=true;const o=dailyForDate(ld(new Date()));ls.set(k,{heard:1,o,pick:-1,done:0});renderDay()};c.append(b);return}
-  const o=st.o,m=el('div','m a');m.append(el('div','lab',o.theme||''),verseCard(o.verse||{}),el('p',null,o.thought||''),el('div','lab',x('pr')));
+  const o=st.o,m=el('div','m a');m.append(taskList(st),el('div','lab',o.theme||''),verseCard(o.verse||{}),el('p',null,o.thought||''),el('div','lab',x('pr')));
   (o.actions||[]).forEach((a,i)=>{const b=el('button','opt'+(st.pick===i?' on':''),a);b.onclick=()=>{st.pick=i;ls.set(k,st);renderDay()};m.append(b)});
   const d=el('button','opt'+(st.done?' on':''),x('did'));d.onclick=()=>{st.done=st.done?0:1;ls.set(k,st);renderDay()};m.append(d);p.append(m)}
-function dayRef(q){q=q.trim();if(!q)return;if(dayOff!==0){dayOff=0;renderDay()}const st=ls.get(dk(ld(new Date())));if(!st){return}
+function dayRef(q){q=q.trim();if(!q)return;if(dayOff!==0){dayOff=0;renderDay()}const st=ls.get(dk(ld(new Date())));if(!st){add('a',el('div',null,x('openFirst')));return}
   $('#inp').value='';add('u',el('div',null,q));
   job(async()=>{const o=await api('dayref',q,{verse:(st.o.verse||{}).ref,action:(st.o.actions||[])[st.pick]});
-    const w=el('div');w.append(el('div',null,o.reply||''),el('p',null,o.question||''));logH('day',q,o.reply);return w})}
+    const w=el('div');w.append(el('div',null,o.reply||''),el('p',null,o.question||''));logH('day',q,o.reply);st.ref=1;ls.set(dk(ld(new Date())),st);return w})}
 /* What would you choose? */
 let sc=null,sh=[];
 const EXAMPLES={
@@ -427,7 +443,7 @@ AU.addEventListener('pause',()=>{D.pos.s=AU.currentTime;save();syncUI()});AU.add
 AU.addEventListener('ended',()=>{const c=D.pos.c;if(c>0&&!D.done.includes(c))D.done.push(c);save();if(c<18)playCh(c+1)});
 function syncUI(){const r=$('#lr');if(!r)return;r.max=AU.duration||1;r.value=AU.currentTime||0;$('#lt').textContent=fmt(AU.currentTime)+' / '+fmt(AU.duration);$('#lp').textContent=AU.paused?'▶':'⏸';$('#lc').textContent=D.pos.c?x('chap')+' '+D.pos.c+' · '+CH[D.pos.c-1][1]:x('intro')}
 function renderLis(){
-  const p=$('#p-lis');p.textContent='';raStop();const c=el('div','m a');
+  const p=$('#p-lis');p.textContent='';raStop();const c=el('div','m a');c.append(playerArt());
   const language=el('select','f');language.setAttribute('aria-label',x('audioLanguage'));
   [['en','audioEnglish'],['hi','audioHindi'],['sa','audioSanskrit']].forEach(([v,k])=>{const o=el('option',null,x(k));o.value=v;language.append(o)});
   const audioLang=D.audioLang||'en';language.value=audioLang;
@@ -517,7 +533,7 @@ function chapterOverviewNode(o){const n=el('div');n.append(el('p',null,o.theme||
   n.append(el('div','lab',x('lessons')));(o.lessons||[]).forEach(s=>n.append(el('div',null,'• '+s)));
   if(o.key&&o.key.length){n.append(el('div','lab',x('keyv')));o.key.forEach(v=>n.append(verseCard(v)))}return n}
 function openCh(i){const c=CH[i],request=++chapterRequest,pn=$('#chp');pn.className='m a';pn.textContent='';
-  pn.append(el('div','ref',x('chap')+' '+(i+1)+' · '+c[2]+' '+x('verses')),el('div','sa',lang==='en'?c[1]:c[0]));
+  pn.append(el('div','ref',x('chap')+' '+(i+1)+' · '+c[2]+' '+x('verses')),el('div','sa',lang==='en'?c[1]:c[0]),el('div','tr',CHT[i]));
   const l=el('button','rb','▶ '+x('lisc'));l.onclick=()=>{D.audioChapter=i+1;save();if((D.audioLang||'en')==='en')playCh(i+1);else raAuto=true;openTab('lis')};
   const r=el('button','rb','📖 '+x('read'));r.onclick=()=>openReader(i);pn.append(l,r);$('#msgs').scrollTop=0;
   const k='gs_ch2_'+lang+(i+1),saved=ls.get(k);const node=chapterOverviewNode(saved||chapterOffline(i));pn.append(node);
@@ -578,6 +594,24 @@ function live(){
   try{r.start()}catch(e){srr=null}
 }
 mic.onclick=()=>(SR&&!noSR)?live():recMode();
+/* ---- v2: faster API calls, streak hero, daily tasks, player art, chapter subtitles ---- */
+Object.assign(X.hi,{streakL:'दिन की लगातार यात्रा',nextMs:'अगला पड़ाव',taskH:'आज के काम',tk1:'आज का श्लोक खोला',tk2:'आज का अभ्यास चुना',tk3:'अभ्यास पूरा किया',tk4:'अपना चिंतन लिखा',openFirst:'पहले “आज का श्लोक पाइए” दबाइए, फिर अपना चिंतन लिखिए।'});
+Object.assign(X.en,{streakL:'day streak',nextMs:'Next milestone',taskH:'Today’s tasks',tk1:'Opened today’s shloka',tk2:'Chose today’s practice',tk3:'Completed the practice',tk4:'Wrote a reflection',openFirst:'First tap “Get today’s shloka”, then write your reflection.'});
+async function postAsk(body){let last;for(let n=0;n<2;n++){try{
+  const r=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(45000)});
+  if(!r.ok){let d='';try{d=(await r.json()).detail||''}catch(e){}throw{status:r.status,detail:d}}return await r.json()}
+  catch(e){last=e;if(e&&(e.name==='TimeoutError'||e.name==='AbortError'))throw e;const s=e&&e.status;if(s&&![429,500,502,504].includes(s))throw e;if(n===0)await new Promise(r=>setTimeout(r,s===429?1500:600))}}throw last}
+function markVisit(){const t=ld(new Date());D.visits=D.visits||[];if(!D.visits.includes(t)){D.visits.push(t);D.visits=D.visits.slice(-400);save()}}
+function streakHero(){const s=streak(),w=el('div','streakHero'),top=el('div','shTop'),row=el('div','shRow'),today=ld(new Date());
+  top.append(el('div','flame','🔥'),el('div','shNum',String(s.s)),el('div','shLab',x('streakL')));
+  s.dots.forEach(o=>{const d=el('div','shDay'+(o.on?' on':'')+(ld(o.d)===today?' now':''));d.append(el('span',null,o.d.toLocaleDateString(lang==='en'?'en':'hi',{weekday:'short'})),el('b',null,o.on?'✓':'·'));row.append(d)});
+  const ms=[3,7,14,30,60,100,365].find(m=>s.s<m)||365,bar=el('div','shBar'),fill=document.createElement('i');fill.style.width=Math.min(100,Math.round(s.s/ms*100))+'%';bar.append(fill);
+  w.append(top,row,bar,el('div','tr',x('nextMs')+': '+ms+' '+x('days')));return w}
+function taskList(st){const w=el('div','tasks'),L=[[1,'tk1'],[st.pick>=0,'tk2'],[st.done,'tk3'],[st.ref,'tk4']],n=L.filter(a=>a[0]).length;
+  w.append(el('div','lab',x('taskH')+' · '+n+'/4'));L.forEach(([ok,k])=>w.append(el('div','tk'+(ok?' ok':''),(ok?'✅ ':'⬜ ')+x(k))));return w}
+const CHT=['The Yoga of Arjuna’s Dejection','The Yoga of Knowledge (Sankhya)','The Yoga of Action','The Yoga of Knowledge and Renunciation of Action','The Yoga of Renunciation','The Yoga of Meditation','The Yoga of Knowledge and Realization','The Yoga of the Imperishable Brahman','The Yoga of Royal Knowledge and Royal Secret','The Yoga of Divine Glories','The Yoga of the Universal Form','The Yoga of Devotion','The Yoga of the Field and the Knower of the Field','The Yoga of the Three Gunas','The Yoga of the Supreme Person','The Yoga of Divine and Demonic Natures','The Yoga of the Three Kinds of Faith','The Yoga of Liberation through Renunciation'];
+function playerArt(){const d=el('div','plArt');d.innerHTML='<svg viewBox="0 0 360 170" role="img" aria-label="Krishna guiding Arjuna on the chariot at Kurukshetra"><defs><linearGradient id="plSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a2b"/><stop offset=".6" stop-color="#ffd27a"/><stop offset="1" stop-color="#fff0b8"/></linearGradient><radialGradient id="plSun"><stop offset="0" stop-color="#fffbe0"/><stop offset="1" stop-color="#ffdb7a" stop-opacity="0"/></radialGradient><g id="plHorse"><ellipse cx="0" cy="0" rx="22" ry="9"/><path d="M14-5 26-23 34-21 37-14 30-12 22 3Z"/><path d="M-20-3Q-32 0-34 14" fill="none" stroke="#2a0f0a" stroke-width="3"/><path d="M-16 6-18 24M-7 8-8 24M10 8 12 24M18 6 22 22" stroke="#2a0f0a" stroke-width="3" fill="none"/></g></defs><rect width="360" height="170" fill="url(#plSky)"/><circle cx="180" cy="100" r="74" fill="url(#plSun)"/><circle cx="180" cy="100" r="30" fill="#fffbe0"/><path d="M0 128Q60 112 120 126T240 124T360 120V170H0Z" fill="#7a3a1a" opacity=".45"/><rect y="142" width="360" height="28" fill="#2a0f0a"/><g fill="#2a0f0a"><use href="#plHorse" x="56" y="122"/><use href="#plHorse" x="86" y="124"/><use href="#plHorse" x="116" y="122"/><path d="M130 116H170" stroke="#2a0f0a" stroke-width="3"/><path d="M168 104h86v10q0 14-14 14h-58q-14 0-14-14z"/><g class="wheel"><circle cx="212" cy="132" r="20" fill="none" stroke="#2a0f0a" stroke-width="4"/><path d="M212 112V152M192 132H232M198 118L226 146M226 118L198 146" stroke="#2a0f0a" stroke-width="2.5"/></g><path d="M250 104V58" stroke="#2a0f0a" stroke-width="2.5"/><path d="M250 58l26 8-26 8z"/><path d="M184 104q-2-26 6-34 8 8 6 34z"/><circle cx="190" cy="64" r="6"/><path d="M184 59l2-8 4 5 4-5 2 8z"/><path d="M196 80L170 108" stroke="#2a0f0a" stroke-width="3" fill="none"/><path d="M222 104q-2-30 6-38 8 8 6 38z"/><circle cx="228" cy="60" r="6"/><path d="M240 64Q264 86 240 110" stroke="#2a0f0a" stroke-width="3" fill="none"/></g><ellipse cx="192" cy="50" rx="2.5" ry="6" fill="#1fa38a"/></svg>';return d}
+
 label();
 </script>
 </body></html>
