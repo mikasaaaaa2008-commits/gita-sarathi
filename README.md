@@ -15,11 +15,11 @@ AI जवाब Google Gemini के **फ्री API** से आते ह�
 
 - आवाज़ वाला पाठ (`api/tts.js`) और माइक (`api/stt.js`) भी Gemini का फ्री टियर इस्तेमाल करते हैं, इनकी limit कम हो सकती है।
 - माइक के लिए साइट https पर खुलनी चाहिए (Vercel पर अपने आप होती है) और ब्राउज़र में माइक की अनुमति देनी होगी।
-- Listen tab में English LibriVox chapter audio, Hindi SoundCloud chapter recordings, और Sanskrit recitation source links दिए गए हैं। Hindi/Sanskrit recordings stream from their original publishers; do not download and re-host them without permission.
+- Listen tab में English LibriVox player, Hindi SoundCloud chapter playlist, और Sanskrit का chapter selector + inline audio player है। Sanskrit recording Sri Vidyabhushana की है; audio मूल स्रोत से stream होता है और साइट पर copy करके host नहीं किया गया है।
 - Generated Hindi and English speech use India-style pronunciation prompts. Sanskrit full-chapter listening uses a recorded Sanskrit recitation source; the short AI verse voice is generated and may pronounce Sanskrit differently from a trained reciter.
-- The muted looping background video is `assets/gita-background.mp4`. Replace that file to use a different background video; the animated canvas remains as a fallback if video playback is unavailable.
+- The muted looping background video is `assets/gita-background.mp4`. The old animated canvas is removed; a plain dark background shows until the video loads.
 
-- Gemini model names change over time. The server tries several current models automatically. To force one, add an Environment Variable named `GEMINI_MODEL` in Vercel (check names at ai.google.dev/gemini-api/docs/models).
+- Gemini model names change over time. The server tries Gemini 3.8 Flash first, then fallback Flash models automatically. To force one, add an Environment Variable named `GEMINI_MODEL` in Vercel (check names at ai.google.dev/gemini-api/docs/models).
 
 ---
 ## Google login + cloud sync (optional)
@@ -54,5 +54,5 @@ create policy "own delete" on public.user_data for delete using (auth.uid() = us
 - **Honest limits:** saved history is readable by *you* as the Supabase project owner in the dashboard (it is not end-to-end encrypted). Messages are sent to Google Gemini to generate answers. Deleting a user account completely is done from the Supabase dashboard (Authentication → Users).
 
 ## If the site shows a 504
-- This project gives `/api` functions up to 60 seconds and stops a slow Gemini request after 45 seconds so the site can show a useful error.
+- This project gives `/api` functions up to 60 seconds and stops a slow Gemini request after about 42 seconds so the site can show a useful error.
 - In Vercel, open the latest deployment's **Functions** logs for `/api/ask`. A missing `GEMINI_API_KEY` or an exhausted Gemini quota still needs to be fixed in the provider settings.

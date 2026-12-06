@@ -15,8 +15,8 @@
 *,*:before,*:after{box-sizing:inherit}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--txt);font-family:'Tiro Devanagari Hindi','Cormorant Garamond',Georgia,serif;overflow:hidden}
-#bgVideo{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;filter:brightness(.66) saturate(.92);background:var(--bg)}
-#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+#bgVideo{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;filter:brightness(.66) saturate(.92);background:var(--bg);opacity:0;transition:opacity .35s ease}
+body.video-ready #bgVideo{opacity:1}
 .scr{position:relative;z-index:1;height:100%;display:none;flex-direction:column}
 .scr.on{display:flex}
 button{font:inherit;cursor:pointer;color:var(--gold2);background:transparent;border:1px solid var(--line);border-radius:999px;padding:.45rem 1rem}
@@ -76,12 +76,14 @@ h1{background:linear-gradient(90deg,#fff1c1,#ffb347,#fff1c1);background-size:200
 #menuToggle{flex:none;width:2.65rem;height:2.65rem;padding:0;border-radius:14px;font-size:1.15rem}
 #chat header{gap:.7rem}
 #chat header b{flex:1;min-width:0}
-#googleGo{background:linear-gradient(135deg,#fff7e0,#f2c46d);color:#35170d;border-color:#ffe4a5;font-weight:600;box-shadow:0 8px 26px rgba(50,20,8,.25)}
+#googleGo,.google-login{background:#fff;color:#3c4043;border-color:#dadce0;font-family:Arial,sans-serif;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.2);display:inline-flex;align-items:center;justify-content:center;gap:.6rem}
+#googleGo:before,.google-login:before{content:'G';font:700 1.2rem Arial,sans-serif;color:#4285f4}
 #go{font-size:1rem;padding:.65rem 1.4rem;animation:none}
 #introAuthHint{max-width:34ch;margin:.15rem 0;color:var(--mut);font-size:.88rem;line-height:1.45}
 .moodGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:.5rem;margin-top:.5rem}
 .moodGrid .opt{margin:0;min-height:48px}
 .audioFrame{display:block;width:100%;height:390px;border:0;border-radius:14px;margin-top:.75rem;background:rgba(0,0,0,.25)}
+.audioPlayer{display:block;width:100%;margin-top:.75rem}
 .audioSource{display:inline-flex;align-items:center;margin-top:.8rem}
 .pane{display:none;flex-direction:column;gap:.9rem}.pane.on{display:flex}
 .opt{display:block;width:100%;text-align:left;border-radius:14px;margin-top:.5rem;padding:.6rem .9rem;background:rgba(255,190,80,.14)}
@@ -104,7 +106,6 @@ input[type=range]{width:100%;accent-color:#ffb347;margin:.6rem 0}
 <video id="bgVideo" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1">
   <source src="/assets/gita-background.mp4" type="video/mp4">
 </video>
-<canvas id="bg"></canvas>
 
 <section id="intro" class="scr on">
   <div class="lg seg" data-lg></div>
@@ -152,60 +153,18 @@ hello:'हे Partha, मन में जो चल रहा है बता�
 err:'Sorry, अभी answer नहीं मिल पाया। कृपया फिर से try कीजिए।',deny:'Answer पाने के लिए permission दीजिए।',
 lis:'सुन रहा हूँ… रोकने के लिए mic फिर दबाइए',proc:'आपकी voice समझ रहा हूँ…',merr:'Mic चालू नहीं हो पाया। कृपया mic की permission दीजिए।',verr:'Voice समझ नहीं आई, कृपया फिर बोलिए।',aerr:'अभी recitation play नहीं हो पाया।',
 chips:['मैं बहुत overthink कर रहा हूँ','मुझे failure से डर लगता है','Gita 2.47 का meaning समझाओ','Peace के लिए कोई verse सुनाओ']}};
-Object.assign(T.hi,{googleGo:'Google से जारी रखें',guest:'अतिथि के रूप में जारी रखें',errTimeout:'उत्तर बनाने में देर हो रही है। थोड़ी देर बाद फिर कोशिश करें।',errRate:'अभी बहुत अनुरोध आ रहे हैं। एक मिनट बाद कोशिश करें।'});
-Object.assign(T.en,{googleGo:'Continue with Google',guest:'Continue as guest',errTimeout:'The answer is taking too long. Please try again in a moment.',errRate:'There are too many requests right now. Please try again in a minute.'});
-Object.assign(T.hg,{googleGo:'Google से continue करें',guest:'Guest की तरह continue करें',errTimeout:'Answer आने में देर हो रही है। थोड़ी देर बाद फिर try करें।',errRate:'अभी बहुत requests आ रही हैं। एक minute बाद try करें।'});
+Object.assign(T.hi,{googleGo:'Google से sign in करें',guest:'अतिथि के रूप में जारी रखें',errTimeout:'उत्तर बनाने में देर हो रही है। थोड़ी देर बाद फिर कोशिश करें।',errRate:'अभी बहुत अनुरोध आ रहे हैं। एक मिनट बाद कोशिश करें।',errSetup:'AI service की key Vercel में set नहीं है। GEMINI_API_KEY जोड़नी होगी।',errAuth:'Gemini API key गलत है या अनुमति नहीं मिली। Vercel की setting जाँचें।',errUpstream:'AI service अभी जवाब नहीं दे रही। Vercel के Function Logs जाँचें।'});
+Object.assign(T.en,{googleGo:'Sign in with Google',guest:'Continue as guest',errTimeout:'The answer is taking too long. Please try again in a moment.',errRate:'There are too many requests right now. Please try again in a minute.',errSetup:'The AI key is not set in Vercel. Add GEMINI_API_KEY to the project settings.',errAuth:'The Gemini API key is invalid or lacks permission. Check the Vercel setting.',errUpstream:'The AI service is not responding. Check the Vercel Function Logs.'});
+Object.assign(T.hg,{googleGo:'Google से sign in करें',guest:'Guest की तरह continue करें',errTimeout:'Answer आने में देर हो रही है। थोड़ी देर बाद फिर try करें।',errRate:'अभी बहुत requests आ रही हैं। एक minute बाद try करें।',errSetup:'AI service की key Vercel में set नहीं है। GEMINI_API_KEY add करनी होगी।',errAuth:'Gemini API key गलत है या permission नहीं मिली। Vercel setting check करें।',errUpstream:'AI service अभी जवाब नहीं दे रही। Vercel Function Logs check करें।'});
 
 
 const t=()=>T[lang];
-/* ---- living background ---- */
-const bgv=$('#bgVideo'),cv=$('#bg'),c=cv.getContext('2d');let videoBackground=false,W,H,sk,P=[],CL=[],BD=[],NT=[],last=0;
-bgv.addEventListener('playing',()=>{videoBackground=true;cv.style.display='none'});
-bgv.addEventListener('error',()=>{videoBackground=false;cv.style.display='block';rs();requestAnimationFrame(draw)});
-function city(){sk=document.createElement('canvas');sk.width=W;sk.height=H;const k=sk.getContext('2d'),b=H*.8;k.fillStyle='#3d160d';
-  let x=-10,i=1;const a=()=>Math.abs((Math.sin(i++*12.9898)*43758.5453)%1);
-  while(x<W){const w=30+a()*50,h=H*(.07+a()*.14),t=a();k.fillStyle='#3d160d';k.fillRect(x,b-h,w,h+H);
-    if(t<.35){k.beginPath();k.arc(x+w/2,b-h,w*.38,Math.PI,0);k.fill();k.fillRect(x+w/2-1,b-h-w*.38-14,2,14)}
-    else if(t<.6){k.beginPath();k.moveTo(x+w*.1,b-h);k.lineTo(x+w/2,b-h-w*.9);k.lineTo(x+w*.9,b-h);k.fill()}
-    else{for(let j=0;j<4;j++)k.fillRect(x+j*w/4,b-h-6,w/6,6)}
-    k.fillStyle='rgba(255,210,110,.85)';for(let j=0;j<3;j++)if(a()>.4)k.fillRect(x+w*.2+j*w*.25,b-h*.6,3,6);x+=w-1}
-  k.fillStyle='#2a0f0a';k.fillRect(0,H*.9,W,H)}
-function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;city();
-  P=Array.from({length:50},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.8+.5,v:Math.random()*.4+.15,a:Math.random()*6}));
-  CL=Array.from({length:6},()=>({x:Math.random()*W,y:H*(.08+Math.random()*.3),v:.12+Math.random()*.2}));
-  BD=Array.from({length:5},(_,i)=>({x:Math.random()*W,y:H*(.12+i*.05),v:.5+Math.random()*.5,p:Math.random()*6}))}
-function tree(ts){const pt=H>W*1.1;c.strokeStyle='#2b120c';c.lineCap='round';c.lineWidth=Math.max(10,W*.018);c.beginPath();c.moveTo(W*1.02,H*(pt?.3:.62));c.bezierCurveTo(W*.9,H*(pt?.23:.45),W*.78,H*(pt?.21:.43),W*.6,H*(pt?.21:.43));c.stroke();
-  c.lineWidth=Math.max(5,W*.008);c.beginPath();c.moveTo(W*.85,H*(pt?.22:.47));c.quadraticCurveTo(W*.88,H*(pt?.14:.3),W*.95,H*(pt?.08:.2));c.stroke();
-  for(let i=0;i<28;i++){const lx=W*(.58+((i*37)%40)/100),ly=H*((pt?.1:.34)+((i*53)%(pt?14:24))/100)+Math.sin(ts/900+i)*4;c.fillStyle=i%3?'rgba(70,90,30,.92)':'rgba(125,135,40,.88)';c.beginPath();c.ellipse(lx,ly,11,5,Math.sin(ts/1300+i)*.6+i,0,6.3);c.fill()}
-  const kx=W*.74,ky=H*(pt?.195:.425),s=Math.max(.7,Math.min(W,H)/480);c.save();c.translate(kx,ky);c.scale(s,s);c.fillStyle='#1d0c14';
-  c.beginPath();c.ellipse(0,-58,13,15,0,0,6.3);c.fill();
-  c.beginPath();c.moveTo(-16,-70);c.lineTo(-10,-84);c.lineTo(-3,-74);c.lineTo(0,-88);c.lineTo(3,-74);c.lineTo(10,-84);c.lineTo(16,-70);c.fill();
-  c.fillStyle='#1fa38a';c.beginPath();c.ellipse(5,-94,3,9,.4,0,6.3);c.fill();c.fillStyle='#1d0c14';
-  c.beginPath();c.moveTo(-14,-42);c.quadraticCurveTo(-26,-10,-30,12);c.lineTo(34,12);c.quadraticCurveTo(24,-12,14,-42);c.fill();
-  c.beginPath();c.ellipse(-2,24,40,9,0,0,6.3);c.fill();
-  c.strokeStyle='#1d0c14';c.lineWidth=4;c.beginPath();c.moveTo(-6,-52);c.lineTo(-64,-48);c.stroke();
-  c.lineWidth=7;c.beginPath();c.moveTo(-14,-36);c.lineTo(-30,-48);c.moveTo(14,-36);c.lineTo(-8,-50);c.stroke();c.restore();
-  return{x:kx-64*s,y:ky-48*s}}
-function draw(ts){
-  if(videoBackground)return;
-  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#ff8a2b');g.addColorStop(.45,'#ffc24d');g.addColorStop(.8,'#ffe6a0');g.addColorStop(1,'#ffd27a');c.fillStyle=g;c.fillRect(0,0,W,H);
-  const sx=W*.3,sy=H*.56,sr=Math.min(W,H)*.13,sg=c.createRadialGradient(sx,sy,0,sx,sy,sr*4);
-  sg.addColorStop(0,'rgba(255,250,210,1)');sg.addColorStop(.25,'rgba(255,225,130,.8)');sg.addColorStop(1,'rgba(255,170,60,0)');c.fillStyle=sg;c.fillRect(0,0,W,H);
-  c.save();c.translate(sx,sy);c.rotate(ts/14000);c.strokeStyle='rgba(255,246,200,.2)';c.lineWidth=6;
-  for(let i=0;i<24;i++){c.rotate(Math.PI/12);c.beginPath();c.moveTo(sr*1.3,0);c.lineTo(Math.max(W,H),0);c.stroke()}c.restore();
-  c.fillStyle='#fffbe0';c.beginPath();c.arc(sx,sy,sr,0,6.3);c.fill();
-  for(const o of CL){o.x+=o.v;if(o.x>W+150)o.x=-200;c.fillStyle='rgba(255,240,205,.5)';for(let j=0;j<4;j++){c.beginPath();c.ellipse(o.x+j*38,o.y+(j%2)*8,60,20,0,0,6.3);c.fill()}}
-  c.strokeStyle='#5a2410';c.lineWidth=2;
-  for(const b of BD){b.x+=b.v;if(b.x>W+20){b.x=-20}const f=Math.sin(ts/160+b.p)*5;c.beginPath();c.moveTo(b.x-9,b.y-f);c.quadraticCurveTo(b.x-4,b.y-7,b.x,b.y);c.quadraticCurveTo(b.x+4,b.y-7,b.x+9,b.y-f);c.stroke()}
-  c.drawImage(sk,0,0);
-  const fl=tree(ts);
-  if(ts-last>700){last=ts;NT.push({x:fl.x,y:fl.y,a:1,ch:Math.random()<.5?'♪':'♫'})}
-  c.font='22px serif';
-  for(const n of NT){n.x-=.7;n.y-=.5;n.a-=.004;c.fillStyle=`rgba(255,248,215,${Math.max(n.a,0)})`;c.fillText(n.ch,n.x+Math.sin(n.y/12)*6,n.y)}
-  NT=NT.filter(n=>n.a>0);
-  for(const p of P){p.y-=p.v;p.x+=Math.sin(ts/2000+p.a)*.25;if(p.y<-5){p.y=H+5;p.x=Math.random()*W}c.fillStyle=`rgba(255,255,235,${.25+.4*Math.sin(ts/600+p.a)**2})`;c.beginPath();c.arc(p.x,p.y,p.r,0,6.3);c.fill()}
-  requestAnimationFrame(draw)}
-addEventListener('resize',rs);rs();requestAnimationFrame(draw);
+/* Use only the supplied video; the old animated canvas background is removed. */
+const bgv=$('#bgVideo');
+const revealVideo=()=>document.body.classList.add('video-ready');
+bgv.addEventListener('loadeddata',revealVideo,{once:true});
+bgv.addEventListener('playing',revealVideo,{once:true});
+bgv.addEventListener('error',()=>document.body.classList.remove('video-ready'));
 
 /* ---- ui ---- */
 function label(){
@@ -252,6 +211,9 @@ function friendlyError(e){
   const raw=String((e&&e.code)||'');const n=Number((e&&e.status)||raw.match(/^\d+/)?.[0]||0);
   if(n===504||e?.name==='TimeoutError'||e?.name==='AbortError')return t().errTimeout+' [504]';
   if(n===429)return t().errRate+' [429]';
+  if(n===503)return t().errSetup+' [503]';
+  if(n===401||n===403)return t().errAuth+' ['+n+']';
+  if(n===502||n===500)return t().errUpstream+' ['+n+']';
   const d=(e&&e.detail)||raw.replace(/^\d+\s*(—|-)?\s*/,'');return t().err+(n?' ['+n+']':'')+(d?' — '+d:'')
 }
 async function ask(q){
@@ -275,9 +237,9 @@ const X={
 hi:{t1:'💬 पूछिए',t2:'🪞 गीता का दर्पण',t3:'🌅 आज का श्लोक',t4:'⚖ आप क्या चुनेंगे?',kr:'कृष्ण का दृष्टिकोण',learn:'आप क्या सीख सकते हैं',listen:'कृष्ण की वाणी सुनिए',ai:'यह गीता की शिक्षाओं पर आधारित AI की व्याख्या है, शास्त्र नहीं।',mq:'आज आपको क्या परेशान कर रहा है? जैसा महसूस हो वैसा लिखिए — मैं उसे दर्पण की तरह आपके सामने रखूँगा।',mph:'आज आप कैसा महसूस कर रहे हैं?',wants:'आप शायद चाहते हैं',show:'मेरा आत्म-चिंतन दिखाइए',f1:'आपकी भावना',f2:'आप क्या चाहते हैं',f3:'क्या छोड़ना चाहेंगे',get:'आज का श्लोक पाइए',wk:'इस हफ़्ते का लक्ष्य: रोज़ एक श्लोक',days:'दिन',pr:'आज का अभ्यास (एक चुनिए)',did:'✅ आज मैंने यह किया',dph:'आज के पाठ को आज़माकर कैसा लगा? लिखिए…',sph:'अपना जवाब या विचार लिखिए…',nsc:'नई स्थिति',gv:'गीता क्या कहती है'},
 en:{t1:'💬 Ask',t2:'🪞 Gita’s Mirror',t3:'🌅 Today’s Shloka',t4:'⚖ What Would You Choose?',kr:'Krishna’s perspective',learn:'What you can learn',listen:'Hear Krishna’s words',ai:'An AI interpretation inspired by the Gita’s teachings, not scripture.',mq:'What is troubling you today? Write what you feel — I will hold it up like a mirror.',mph:'How are you feeling today?',wants:'You may want',show:'Show my reflection',f1:'Your feeling',f2:'What you want',f3:'What you may let go of',get:'Get today’s shloka',wk:'Weekly goal: one shloka every day',days:'days',pr:'Today’s practice (choose one)',did:'✅ I did this today',dph:'How did trying today’s lesson feel? Write here…',sph:'Write your answer or thoughts…',nsc:'New situation',gv:'What the Gita says'},
 hg:{t1:'💬 पूछिए',t2:'🪞 Gita का Mirror',t3:'🌅 आज का Shloka',t4:'⚖ आप क्या choose करेंगे?',kr:'Krishna का perspective',learn:'आप क्या सीख सकते हैं',listen:'Krishna की voice सुनिए',ai:'यह Gita की teachings पर based AI interpretation है, scripture नहीं।',mq:'आज आपको क्या परेशान कर रहा है? जो feel हो वो लिखिए — मैं उसे mirror की तरह आपके सामने रखूँगा।',mph:'आज आप कैसा feel कर रहे हैं?',wants:'आप शायद चाहते हैं',show:'मेरा reflection दिखाइए',f1:'आपकी feeling',f2:'आप क्या चाहते हैं',f3:'क्या छोड़ना चाहेंगे',get:'आज का shloka पाइए',wk:'Weekly goal: रोज़ एक shloka',days:'दिन',pr:'आज की practice (एक चुनिए)',did:'✅ आज मैंने यह किया',dph:'आज का lesson try करके कैसा लगा? लिखिए…',sph:'अपना answer या thoughts लिखिए…',nsc:'नई situation',gv:'Gita क्या कहती है'}};
-Object.assign(X.hi,{moodPick:'आज आप कैसा महसूस कर रहे हैं?',moodWrite:'इनमें से कोई ठीक न लगे तो नीचे अपने शब्दों में लिखें।',customMood:'कुछ और लिखें',audioLanguage:'सुनने की भाषा',audioEnglish:'English',audioHindi:'हिंदी',audioSanskrit:'संस्कृत',hindiAudioInfo:'The Gita Network की हिंदी chapter recordings SoundCloud player में चलेंगी।',sanskritAudioInfo:'संस्कृत श्लोकों की पूरी recitation खोलें — गायक श्री विद्याभूषण।',sanskritOpen:'संस्कृत audio खोलें',audioCredit:'Source खोलें',googleNew:'पहले से account है? Google से sign in करें। पहली बार? Google से जारी रखने पर account अपने-आप बन जाएगा।',authSetup:'Google login चालू करने के लिए Supabase setup अभी बाकी है। तब तक guest के रूप में चलें।',authLoading:'Google login लोड हो रहा है…',authFailed:'Login service लोड नहीं हुई। Page refresh करके फिर कोशिश करें।',authRedirect:'Google sign-in खुल रहा है…',authNew:'पहले से account है तो sign in करें; पहली बार आने पर Google account अपने-आप बना देगा।'});
-Object.assign(X.en,{moodPick:'How are you feeling today?',moodWrite:'If none of these fit, write it in your own words below.',customMood:'Write something else',audioLanguage:'Listening language',audioEnglish:'English',audioHindi:'Hindi',audioSanskrit:'Sanskrit',hindiAudioInfo:'Hindi chapter recordings from The Gita Network play in the SoundCloud player.',sanskritAudioInfo:'Open the full Sanskrit shloka recitation, sung by Sri Vidyabhushana.',sanskritOpen:'Open Sanskrit audio',audioCredit:'Open source',googleNew:'Already have an account? Sign in with Google. New here? Google creates your account when you continue.',authSetup:'Google sign-in still needs Supabase setup. You can continue as a guest for now.',authLoading:'Google sign-in is loading…',authFailed:'The sign-in service did not load. Refresh the page and try again.',authRedirect:'Opening Google sign-in…',authNew:'Existing users sign in with Google; new users get an account automatically.'});
-Object.assign(X.hg,{moodPick:'आज आप कैसा feel कर रहे हैं?',moodWrite:'इनमें से कुछ fit न हो तो नीचे अपने words में लिखें।',customMood:'कुछ और लिखें',audioLanguage:'किस language में सुनें',audioEnglish:'English',audioHindi:'हिंदी',audioSanskrit:'संस्कृत',hindiAudioInfo:'The Gita Network की Hindi chapter recordings SoundCloud player में चलेंगी।',sanskritAudioInfo:'पूरी Sanskrit shloka recitation खोलें — singer Sri Vidyabhushan।',sanskritOpen:'Sanskrit audio खोलें',audioCredit:'Source खोलें',googleNew:'Account है? Google से sign in करें। पहली बार? Google से continue करने पर account अपने-आप बन जाएगा।',authSetup:'Google login के लिए Supabase setup अभी बाकी है। तब तक guest की तरह continue करें।',authLoading:'Google login load हो रहा है…',authFailed:'Login service load नहीं हुई। Page refresh करके फिर try करें।',authRedirect:'Google sign-in खुल रहा है…',authNew:'Existing users Google से sign in करेंगे; नए users का account अपने-आप बनेगा।'});
+Object.assign(X.hi,{moodPick:'आज आप कैसा महसूस कर रहे हैं?',moodWrite:'इनमें से कोई ठीक न लगे तो नीचे अपने शब्दों में लिखें।',customMood:'कुछ और लिखें',audioLanguage:'सुनने की भाषा',audioEnglish:'English',audioHindi:'हिंदी',audioSanskrit:'संस्कृत',hindiAudioInfo:'हिंदी chapter audio इसी player में चलेगा; chapter चुनने के लिए ऊपर dropdown इस्तेमाल करें।',sanskritAudioInfo:'श्री विद्या भूषण की recorded संस्कृत recitation नीचे player में है; ऊपर chapter चुनें।',sanskritOpen:'संस्कृत audio खोलें',audioCredit:'Source खोलें',googleNew:'पहले से account है? Google से sign in करें। पहली बार? Google से जारी रखने पर account अपने-आप बन जाएगा।',authSetup:'Google login के लिए config.js में Supabase Project URL और public key डालें, और Supabase में Google provider चालू करें।',authLoading:'Google login लोड हो रहा है…',authFailed:'Login service लोड नहीं हुई। Page refresh करके फिर कोशिश करें।',authRedirect:'Google account chooser खुल रहा है…',authNew:'पहले से account है तो sign in करें; पहली बार आने पर Google account अपने-आप बना देगा।'});
+Object.assign(X.en,{moodPick:'How are you feeling today?',moodWrite:'If none of these fit, write it in your own words below.',customMood:'Write something else',audioLanguage:'Listening language',audioEnglish:'English',audioHindi:'Hindi',audioSanskrit:'Sanskrit',hindiAudioInfo:'Hindi chapter recordings from The Gita Network play in the SoundCloud player.',sanskritAudioInfo:'Recorded Sanskrit recitation by Sri Vidyabhushana. Choose a chapter above and listen in the player below.',sanskritOpen:'Open Sanskrit audio source',audioCredit:'Open source',googleNew:'Already have an account? Sign in with Google. New here? Google creates your account when you continue.',authSetup:'Add the Supabase Project URL and public key to config.js, then enable Google in Supabase Auth.',authLoading:'Google sign-in is loading…',authFailed:'The sign-in service did not load. Refresh the page and try again.',authRedirect:'Opening the Google account chooser…',authNew:'Existing users sign in with Google; new users get an account automatically.'});
+Object.assign(X.hg,{moodPick:'आज आप कैसा feel कर रहे हैं?',moodWrite:'इनमें से कुछ fit न हो तो नीचे अपने words में लिखें।',customMood:'कुछ और लिखें',audioLanguage:'किस language में सुनें',audioEnglish:'English',audioHindi:'हिंदी',audioSanskrit:'संस्कृत',hindiAudioInfo:'The Gita Network की Hindi chapter recordings SoundCloud player में चलेंगी।',sanskritAudioInfo:'Sri Vidyabhushana की recorded Sanskrit recitation नीचे player में है। ऊपर chapter चुनें।',sanskritOpen:'Sanskrit audio source खोलें',audioCredit:'Source खोलें',googleNew:'Account है? Google से sign in करें। पहली बार? Google से continue करने पर account अपने-आप बन जाएगा।',authSetup:'config.js में Supabase Project URL और public key डालें, फिर Supabase Auth में Google enable करें।',authLoading:'Google login load हो रहा है…',authFailed:'Login service load नहीं हुई। Page refresh करके फिर try करें।',authRedirect:'Google account chooser खुल रहा है…',authNew:'Existing users Google से sign in करेंगे; नए users का account अपने-आप बनेगा।'});
 const x=k=>(X[lang][k]||X.en[k]);let mode='ask';
 const phm=()=>({ask:t().ph,mir:x('mph'),day:x('dph'),sim:x('sph')})[mode]||'';
 const MOODS={
@@ -316,9 +278,9 @@ function krCard(o){const w=el('div');(o.talk||[]).forEach(p=>w.append(el('p',nul
 /* Gita's Mirror */
 let mh=[];
 function mir(q){q=q.trim();if(!q)return;$('#inp').value='';add('u',el('div',null,q));mh.push({r:'user',t:q});
-  job(async()=>{const o=await api('mirror',q,mh);mh.push({r:'mirror',t:(o.mirror||'')+' '+(o.question||'')});logH('mir',q,o.mirror);
+  job(async()=>{let o;try{o=await api('mirror',q,mh)}catch(e){o=lang==='en'?{mirror:'Thank you for sharing that. It sounds like this is important to you.',wants:'A little more clarity about what matters most.',question:'What part feels hardest right now?'}:{mirror:'यह बात साझा करने के लिए धन्यवाद। लगता है, यह आपके लिए मायने रखती है।',wants:'शायद आप समझना चाहते हैं कि आपके लिए सबसे ज़रूरी क्या है।',question:'अभी इसका सबसे मुश्किल हिस्सा क्या लग रहा है?'}}mh.push({r:'mirror',t:(o.mirror||'')+' '+(o.question||'')});logH('mir',q,o.mirror);
     const w=el('div');w.append(el('div',null,'🪞 '+(o.mirror||'')),el('div','lab',x('wants')),el('div',null,o.wants||''),el('p',null,o.question||''));
-    if(mh.filter(m=>m.r==='user').length>=2){const b=el('button','rb',x('show'));b.onclick=()=>{b.disabled=true;job(async()=>{const s=await api('mirrorsum','',mh);const d=el('div');
+    if(mh.filter(m=>m.r==='user').length>=2){const b=el('button','rb',x('show'));b.onclick=()=>{b.disabled=true;job(async()=>{let s;try{s=await api('mirrorsum','',mh)}catch(e){s=lang==='en'?{feeling:'You made space to notice what you are feeling.',want:'You may be looking for a clearer next step.',let_go:'You can set down the pressure to solve everything at once.',insight:'Taking a moment to reflect is already a useful step.'}:{feeling:'आपने अपनी भावना को समझने के लिए थोड़ा समय निकाला।',want:'शायद आप अगला कदम थोड़ा साफ़ देखना चाहते हैं।',let_go:'हर बात एक साथ सुलझाने का दबाव अभी छोड़ सकते हैं।',insight:'रुककर आत्म-चिंतन करना भी एक उपयोगी कदम है।'}}const d=el('div');
       [['f1','feeling'],['f2','want'],['f3','let_go']].forEach(([l,k])=>d.append(el('div','lab',x(l)),el('div',null,s[k]||'')));
       d.append(el('p',null,s.insight||''));if(s.verse&&s.verse.sanskrit)d.append(verseCard(s.verse));return d})};w.append(b)}
     return w})}
@@ -326,24 +288,39 @@ function mir(q){q=q.trim();if(!q)return;$('#inp').value='';add('u',el('div',null
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const ld=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const dk=d=>'gs_d_'+d;
+const DAILY_BANK=[
+  {ref:'2.47',s:'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन। मा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि॥',tr:'karmaṇy-evādhikāras te mā phaleṣu kadācana; mā karma-phala-hetur bhūr mā te saṅgo ’stv akarmaṇi',theme:{hi:'कर्म पर ध्यान',en:'Focus on your effort'},meaning:{hi:'तुम्हारा अधिकार कर्म करने में है, उसके फल पर नहीं। फल की चिंता में कर्म मत करो और कर्म न करने में भी आसक्त मत हो।',en:'You have a right to action, not to its fruits. Do not act only for the result, and do not become attached to inaction.'},actions:{hi:['आज एक काम चुनें और उसे ध्यान से पूरा करें।','नतीजे की चिंता आए तो अपना अगला छोटा कदम लिखें।','काम पूरा होने के बाद खुद को थोड़ा आराम दें।'],en:['Choose one task and give it your attention.','When you worry about the result, write your next small step.','Give yourself a little rest after finishing.']},thought:{hi:'आज अपना ध्यान उस काम पर रखें जो आपके हाथ में है।',en:'Today, focus on the part that is in your hands.'}},
+  {ref:'2.14',s:'मात्रास्पर्शास्तु कौन्तेय शीतोष्णसुखदुःखदाः। आगमापायिनोऽनित्यास्तांस्तितिक्षस्व भारत॥',tr:'mātrā-sparśās tu kaunteya śītoṣṇa-sukha-duḥkha-dāḥ; āgamāpāyino ’nityās tāṁs titikṣasva bhārata',theme:{hi:'भावनाएँ बदलती हैं',en:'Feelings change'},meaning:{hi:'इंद्रियों और विषयों के संपर्क से सुख-दुःख आते-जाते हैं; वे स्थायी नहीं। उन्हें धैर्य से सहना सीखो।',en:'Pleasure and pain come and go through contact with the senses. They are temporary; meet them with patience.'},actions:{hi:['किसी मुश्किल भावना का नाम लें।','धीरे-धीरे पाँच साँसें लें।','अपने लिए एक दयालु काम करें।'],en:['Name one difficult feeling.','Take five slow breaths.','Do one kind thing for yourself.']},thought:{hi:'यह भावना अभी है, लेकिन हमेशा ऐसी नहीं रहेगी।',en:'This feeling is here now, but it will not stay forever.'}},
+  {ref:'6.5',s:'उद्धरेदात्मनात्मानं नात्मानमवसादयेत्। आत्मैव ह्यात्मनो बन्धुरात्मैव रिपुरात्मनः॥',tr:'uddhared ātmanātmānaṁ nātmānam avasādayet; ātmaiva hy ātmano bandhur ātmaiva ripur ātmanaḥ',theme:{hi:'अपने मन का सहारा बनें',en:'Be on your own side'},meaning:{hi:'मनुष्य अपने मन से स्वयं को ऊपर उठा सकता है; स्वयं को गिरने न दे। मन अपना मित्र भी बन सकता है और शत्रु भी।',en:'A person can lift themselves through the mind, not pull themselves down. The mind can become a friend or an enemy.'},actions:{hi:['अपने बारे में एक अच्छी बात लिखें।','किसी कठिन काम को छोटे हिस्सों में बाँटें।','गलती होने पर खुद से नरमी से बात करें।'],en:['Write one kind thing about yourself.','Break a hard task into smaller steps.','Speak gently to yourself after a mistake.']},thought:{hi:'आज खुद से वैसे बात करें जैसे किसी अच्छे मित्र से करते।',en:'Speak to yourself today as you would to a good friend.'}},
+  {ref:'6.35',s:'असंशयं महाबाहो मनो दुर्निग्रहं चलम्। अभ्यासेन तु कौन्तेय वैराग्येण च गृह्यते॥',tr:'asaṁśayaṁ mahā-bāho mano durnigrahaṁ calam; abhyāsena tu kaunteya vairāgyeṇa ca gṛhyate',theme:{hi:'अभ्यास से मन स्थिर होता है',en:'Steadiness grows with practice'},meaning:{hi:'मन चंचल और कठिनाई से संभलने वाला है; नियमित अभ्यास और आसक्ति कम करने से इसे साधा जा सकता है।',en:'The mind is restless and hard to steady, but practice and letting go can help guide it.'},actions:{hi:['दो मिनट बिना फोन के शांत बैठें।','ध्यान भटके तो धीरे से वापस लाएँ।','कल के लिए एक छोटी आदत तय करें।'],en:['Sit quietly for two minutes without your phone.','When your attention wanders, gently bring it back.','Choose one small habit to repeat tomorrow.']},thought:{hi:'छोटा अभ्यास भी अभ्यास है—उसे दोहराते रहें।',en:'A small practice still counts; keep returning to it.'}},
+  {ref:'3.19',s:'तस्मादसक्तः सततं कार्यं कर्म समाचर। असक्तो ह्याचरन्कर्म परमाप्नोति पूरुषः॥',tr:'tasmād asaktaḥ satataṁ kāryaṁ karma samācara; asakto hy ācaran karma param āpnoti pūruṣaḥ',theme:{hi:'निष्ठा से अपना काम करें',en:'Do your work with care'},meaning:{hi:'फल की आसक्ति छोड़े हुए अपना कर्तव्य करते रहो; ऐसी भावना से किया गया कर्म मन को ऊँचा उठाता है।',en:'Keep doing the work that is yours to do, without clinging to its reward. Action with that spirit can lead to growth.'},actions:{hi:['आज की अपनी एक जिम्मेदारी पहचानें।','उसे ईमानदारी से पूरा करें।','किसी की मदद करें, बिना बदले की अपेक्षा के।'],en:['Name one responsibility you have today.','Do it with care and honesty.','Help someone without expecting a reward.']},thought:{hi:'काम को पूरी निष्ठा से करना भी एक साधना है।',en:'Doing your work with sincerity can itself be a practice.'}},
+  {ref:'12.15',s:'यस्मान्नोद्विजते लोको लोकान्नोद्विजते च यः। हर्षामर्षभयोद्वेगैर्मुक्तो यः स च मे प्रियः॥',tr:'yasmān nodvijate loko lokān nodvijate ca yaḥ; harṣāmarṣa-bhayodvegair mukto yaḥ sa ca me priyaḥ',theme:{hi:'शांति और संवेदनशीलता',en:'Calm and care for others'},meaning:{hi:'जो दूसरों को विचलित नहीं करता और स्वयं भी दूसरों से विचलित नहीं होता, तथा भय और बेचैनी से मुक्त रहता है, वह प्रिय है।',en:'One who does not unsettle others or become unsettled by them, and is free from fear and agitation, is dear.'},actions:{hi:['बात करने से पहले एक पल ठहरें।','किसी की बात ध्यान से सुनें।','अशांत हों तो जवाब देने से पहले विराम लें।'],en:['Pause for a moment before speaking.','Listen closely to someone today.','If you feel upset, pause before replying.']},thought:{hi:'शांति का अर्थ भावनाएँ दबाना नहीं, उन्हें समझकर जवाब देना है।',en:'Calm does not mean hiding feelings; it means understanding them before responding.'}},
+  {ref:'18.66',s:'सर्वधर्मान्परित्यज्य मामेकं शरणं व्रज। अहं त्वां सर्वपापेभ्यो मोक्षयिष्यामि मा शुचः॥',tr:'sarva-dharmān parityajya mām ekaṁ śaraṇaṁ vraja; ahaṁ tvāṁ sarva-pāpebhyo mokṣayiṣyāmi mā śucaḥ',theme:{hi:'भरोसा और समर्पण',en:'Trust and surrender'},meaning:{hi:'सब चिंताओं को छोड़कर मेरी शरण में आओ; मैं तुम्हें सभी पापों से मुक्त करूँगा, शोक मत करो।',en:'Take refuge in Me alone; I will free you from all wrongdoing. Do not grieve.'},actions:{hi:['जो बात आपके बस में नहीं, उसे लिखकर अलग रखें।','किसी भरोसेमंद व्यक्ति से बात करें।','आज एक चिंता के बजाय अगला छोटा कदम चुनें।'],en:['Write down one thing outside your control and set it aside.','Talk to someone you trust.','Choose one next step instead of carrying every worry.']},thought:{hi:'हर बोझ अकेले उठाना ज़रूरी नहीं; सहारा माँगना भी ठीक है।',en:'You do not have to carry every burden alone; asking for support is okay.'}}
+];
+function dailyForDate(date){const day=Math.floor(Date.parse(date+'T00:00:00Z')/86400000),item=DAILY_BANK[((day%DAILY_BANK.length)+DAILY_BANK.length)%DAILY_BANK.length],pick=o=>o[lang]||o.hi;return{theme:pick(item.theme),verse:{ref:item.ref,sanskrit:item.s,translit:item.tr,meaning:pick(item.meaning)},actions:pick(item.actions),thought:pick(item.thought)}}
 function streak(){const dots=[];for(let i=6;i>=0;i--)dots.push(!!(ls.get(dk(ld(new Date(Date.now()-i*864e5))))||{}).heard);
   let i=6,s=0;if(!dots[i])i--;while(i>=0&&dots[i]){s++;i--}return{dots,s}}
 function renderDay(){const p=$('#p-day');p.textContent='';const s=streak(),k=dk(ld(new Date())),st=ls.get(k),c=el('div','m a');
   c.append(el('div','lab',x('wk')),el('div','streak',s.dots.map(d=>d?'●':'○').join(' ')+'   🔥 '+s.s+' '+x('days')));p.append(c);
-  if(!st){const b=el('button','rb',x('get'));b.onclick=()=>{b.disabled=true;job(async()=>{const o=await api('daily',ld(new Date()),null);ls.set(k,{heard:1,o,pick:-1,done:0});renderDay();return el('span')})};c.append(b);return}
+  if(!st){const b=el('button','rb',x('get'));b.onclick=()=>{b.disabled=true;const o=dailyForDate(ld(new Date()));ls.set(k,{heard:1,o,pick:-1,done:0});renderDay()};c.append(b);return}
   const o=st.o,m=el('div','m a');m.append(el('div','lab',o.theme||''),verseCard(o.verse||{}),el('p',null,o.thought||''),el('div','lab',x('pr')));
   (o.actions||[]).forEach((a,i)=>{const b=el('button','opt'+(st.pick===i?' on':''),a);b.onclick=()=>{st.pick=i;ls.set(k,st);renderDay()};m.append(b)});
   const d=el('button','opt'+(st.done?' on':''),x('did'));d.onclick=()=>{st.done=st.done?0:1;ls.set(k,st);renderDay()};m.append(d);p.append(m)}
 function dayRef(q){q=q.trim();if(!q)return;const st=ls.get(dk(ld(new Date())));if(!st){return}
   $('#inp').value='';add('u',el('div',null,q));
-  job(async()=>{const o=await api('dayref',q,{verse:(st.o.verse||{}).ref,action:(st.o.actions||[])[st.pick]});const w=el('div');w.append(el('div',null,o.reply||''),el('p',null,o.question||''));logH('day',q,o.reply);return w})}
+  job(async()=>{let o;try{o=await api('dayref',q,{verse:(st.o.verse||{}).ref,action:(st.o.actions||[])[st.pick]})}catch(e){o=lang==='en'?{reply:'You took time to connect today’s lesson with your own experience. That is a thoughtful step.',question:'What small step would help you try it again?'}:{reply:'आपने आज के पाठ को अपने अनुभव से जोड़ने की कोशिश की—यह सोच-समझकर आगे बढ़ने का अच्छा कदम है।',question:'अगली बार इसे अपनाने के लिए कौन-सा छोटा कदम चुनेंगे?'}}const w=el('div');w.append(el('div',null,o.reply||''),el('p',null,o.question||''));logH('day',q,o.reply);return w})}
 /* What would you choose? */
 let sc=null,sh=[];
-function newSim(){sh=[];job(async()=>{sc=await api('sim','',null);const w=el('div');w.append(el('div',null,sc.scenario||''));
+const LOCAL_SIM=[
+  {hi:{scenario:'परीक्षा या किसी ज़रूरी काम से पहले नतीजे की चिंता बढ़ रही है। तुम क्या चुनोगे?',choices:['अभी जितनी तैयारी हो सकती है, उतनी करूँगा।','डर की वजह से तैयारी टाल दूँगा।','अपनी कीमत सिर्फ़ नतीजे से तय करूँगा।']},en:{scenario:'An important exam or task is coming up, and you are worried about the result. What would you choose?',choices:['I will prepare as well as I can today.','I will put off preparing because I feel afraid.','I will judge my worth only by the result.']}},
+  {hi:{scenario:'किसी दोस्त की बात से तुम्हें चोट लगी है और तुरंत जवाब देने का मन है। तुम क्या चुनोगे?',choices:['पहले शांत होकर समझूँगा कि मुझे क्या कहना है।','गुस्से में तुरंत जवाब भेज दूँगा।','बात को हमेशा के लिए टाल दूँगा।']},en:{scenario:'A friend has hurt your feelings, and you want to reply right away. What would you choose?',choices:['Pause, then decide what I want to say.','Send a reply while I am angry.','Avoid the conversation completely.']}},
+  {hi:{scenario:'तुमसे एक गलती हुई है और अब उसे ठीक करने का मौका है। तुम क्या चुनोगे?',choices:['गलती मानकर सुधार का अगला कदम लूँगा।','डर के कारण उसे छिपाऊँगा।','सोचूँगा कि अब कुछ नहीं हो सकता।']},en:{scenario:'You made a mistake and still have a chance to fix it. What would you choose?',choices:['Own it and take the next step to repair it.','Hide it because I am worried about the reaction.','Assume nothing can be done now.']}}
+];
+function newSim(){sh=[];const pick=lang==='en'?'en':'hi',day=Math.floor(Date.now()/86400000);sc=LOCAL_SIM[((day%LOCAL_SIM.length)+LOCAL_SIM.length)%LOCAL_SIM.length][pick];job(async()=>{const w=el('div');w.append(el('div',null,sc.scenario));
   (sc.choices||[]).forEach(ch=>{const b=el('button','opt',ch);b.onclick=()=>{add('u',el('div',null,ch));simGo(ch)};w.append(b)});return w})}
 function simSay(q){q=q.trim();if(!q)return;$('#inp').value='';add('u',el('div',null,q));simGo(q)}
 function simGo(a){sh.push({r:'user',t:a});
-  job(async()=>{const o=await api('simstep',sc?sc.scenario:'',sh);sh.push({r:'guide',t:(o.reflection||'')+' '+(o.question||'')});logH('sim',a,o.reflection);
+  job(async()=>{let o;try{o=await api('simstep',sc?sc.scenario:'',sh)}catch(e){o=lang==='en'?{reflection:'You chose: '+a+'. Notice what this choice helps with and what it may make harder.',gita:'Gita 2.47 invites us to give our attention to the action we can take, without making our worth depend only on the result.',question:'What is one steady, practical step you can take next?',verse:{ref:'2.47',sanskrit:'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन। मा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि॥',translit:'karmaṇy-evādhikāras te mā phaleṣu kadācana',meaning:'Focus on your action, while holding the result lightly.'}}:{reflection:'आपने यह विकल्प चुना: '+a+'। सोचें कि इससे किस बात में मदद मिलेगी और क्या मुश्किल हो सकता है।',gita:'गीता 2.47 हमें अपने हाथ के काम पर ध्यान देने और अपनी कीमत को सिर्फ़ नतीजे से न जोड़ने की सीख देती है।',question:'अगला एक छोटा और सही कदम क्या हो सकता है?',verse:{ref:'2.47',sanskrit:'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन। मा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि॥',translit:'karmaṇy-evādhikāras te mā phaleṣu kadācana',meaning:'अपने कर्म पर ध्यान दें और फल की चिंता को हल्का रखें।'}}}sh.push({r:'guide',t:(o.reflection||'')+' '+(o.question||'')});logH('sim',a,o.reflection);
     const w=el('div');w.append(el('div',null,o.reflection||''),el('div','lab',x('gv')),el('div',null,o.gita||''));
     if(o.verse&&o.verse.sanskrit)w.append(verseCard(o.verse));w.append(el('p',null,o.question||''));
     const nb=el('button','rb',x('nsc'));nb.onclick=newSim;w.append(nb);return w})}
@@ -351,6 +328,27 @@ function simGo(a){sh.push({r:'user',t:a});
 Object.assign(X.hi,{t5:'🎧 सुनिए',t6:'🗺 गीता यात्रा',t7:'👤 मेरा स्थान',lisT:'पूरी गीता — ऑडियोबुक (अंग्रेज़ी)',lisN:'LibriVox के स्वयंसेवकों की सार्वजनिक (public domain) रिकॉर्डिंग, एडविन अर्नोल्ड का अनुवाद। कई पाठक हैं और संस्कृत नाम अलग सुनाई दे सकते हैं। जहाँ रोकेंगे, अगली बार वहीं से चलेगी।',intro:'प्रस्तावना',chap:'अध्याय',lisc:'यह अध्याय सुनिए',read:'यह अध्याय पढ़ें',lessons:'सीख',keyv:'मुख्य श्लोक',verses:'श्लोक',mapH:'किसी अध्याय पर दबाइए',hist:'आपका इतिहास',none:'अभी कुछ नहीं है।',clr:'इतिहास मिटाएँ',acct:'खाता',em:'ईमेल',pw:'पासवर्ड (कम से कम 8 अक्षर)',li:'लॉग इन',su:'साइन अप',lo:'लॉग आउट',dc:'मेरा क्लाउड डेटा मिटाएँ',conf:'अपना ईमेल जाँचिए और पुष्टि कीजिए।',priv:'आपका इतिहास और प्रगति इसी डिवाइस पर रहती है; लॉग इन करने पर आपके निजी खाते में सेव होती है। जवाब बनाने के लिए आपके संदेश Google Gemini को भेजे जाते हैं।',as:'लॉग इन:',spd:'गति'});
 Object.assign(X.en,{t5:'🎧 Listen',t6:'🗺 Gita Journey',t7:'👤 My Space',lisT:'Full Gita — Audiobook (English)',lisN:'Public-domain recording by LibriVox volunteers (Sir Edwin Arnold’s translation). Several readers; Sanskrit names may sound unfamiliar. It resumes where you stopped.',intro:'Introduction',chap:'Chapter',lisc:'Listen to this chapter',read:'Read this chapter',lessons:'Lessons',keyv:'Key shlokas',verses:'verses',mapH:'Tap a chapter',hist:'Your history',none:'Nothing here yet.',clr:'Clear history',acct:'Account',em:'Email',pw:'Password (min 8 characters)',li:'Log in',su:'Sign up',lo:'Log out',dc:'Delete my cloud data',conf:'Check your email to confirm.',priv:'Your history and progress stay on this device; if you log in they are saved to your private account. Your messages are sent to Google Gemini to generate answers.',as:'Logged in as',spd:'Speed'});
 const CH=[['अर्जुनविषादयोग','Arjuna Vishada Yoga',47,['1.1','1.28','1.47']],['सांख्ययोग','Sankhya Yoga',72,['2.7','2.14','2.20','2.47','2.62']],['कर्मयोग','Karma Yoga',43,['3.19','3.21','3.35']],['ज्ञानकर्मसंन्यासयोग','Jnana Karma Sanyasa Yoga',42,['4.7','4.8','4.38']],['कर्मसंन्यासयोग','Karma Sanyasa Yoga',29,['5.10','5.18']],['ध्यानयोग','Dhyana Yoga',47,['6.5','6.17','6.35']],['ज्ञानविज्ञानयोग','Jnana Vijnana Yoga',30,['7.14','7.19']],['अक्षरब्रह्मयोग','Akshara Brahma Yoga',28,['8.5','8.7']],['राजविद्याराजगुह्ययोग','Raja Vidya Raja Guhya Yoga',34,['9.22','9.26','9.34']],['विभूतियोग','Vibhuti Yoga',42,['10.8','10.20']],['विश्वरूपदर्शनयोग','Vishvarupa Darshana Yoga',55,['11.32','11.55']],['भक्तियोग','Bhakti Yoga',20,['12.13','12.15']],['क्षेत्रक्षेत्रज्ञविभागयोग','Kshetra Kshetrajna Vibhaga Yoga',35,['13.8','13.28']],['गुणत्रयविभागयोग','Gunatraya Vibhaga Yoga',27,['14.5','14.22','14.26']],['पुरुषोत्तमयोग','Purushottama Yoga',20,['15.7','15.15']],['दैवासुरसम्पद्विभागयोग','Daivasura Sampad Vibhaga Yoga',24,['16.1','16.21']],['श्रद्धात्रयविभागयोग','Shraddhatraya Vibhaga Yoga',28,['17.15','17.20']],['मोक्षसंन्यासयोग','Moksha Sanyasa Yoga',78,['18.46','18.63','18.66','18.78']]];
+const CHAPTER_LOCAL=[
+['कुरुक्षेत्र में अर्जुन अपने संबंधियों और गुरुओं को देखकर गहरे नैतिक संकट में पड़ते हैं। वे कृष्ण से मार्गदर्शन माँगते हैं।','Arjuna sees family and teachers on both sides and faces a moral crisis. He asks Krishna for guidance.',['अपने मन के संघर्ष को पहचानें।','बड़े फैसले से पहले रुकें।','समझदार व्यक्ति से सलाह लें।'],['Recognize when you feel conflicted.','Pause before a major decision.','Ask a trusted person for guidance.']],
+['कृष्ण आत्मा, कर्तव्य, समभाव और कर्मयोग समझाते हैं। वे अर्जुन को फल के डर से नहीं, विवेक से काम करने को कहते हैं।','Krishna teaches about the self, duty, balance, and karma yoga. Arjuna is encouraged to act with discernment instead of fear of results.',['अपने प्रयास पर ध्यान दें।','बदलाव के बीच धैर्य रखें।','विवेक से फैसला करें।'],['Focus on your effort.','Meet change with patience.','Choose with discernment.']],
+['कृष्ण जिम्मेदारी से काम करने और फल की आसक्ति घटाने की बात करते हैं। वे दूसरों के हित के लिए किए कर्म का महत्व बताते हैं।','Krishna explains karma yoga: doing responsibilities without clinging to rewards. He emphasizes action that also benefits others.',['अपनी जिम्मेदारी निभाएँ।','काम में ईमानदारी रखें।','प्रशंसा की अपेक्षा बिना मदद करें।'],['Do your part.','Work with honesty.','Help without seeking praise.']],
+['कृष्ण ज्ञान और कर्म का संबंध बताते हैं और समझाते हैं कि विवेक से किया कर्म मन को मुक्त कर सकता है। वे सीखने और धर्म की रक्षा का महत्व भी बताते हैं।','Krishna connects knowledge with action and explains how wise action can free the mind. He also speaks about learning and restoring dharma.',['सीखने के लिए खुले रहें।','ज्ञान को काम में लाएँ।','गलती के बाद सही दिशा चुनें।'],['Stay open to learning.','Put what you learn into practice.','Choose a better direction after a mistake.']],
+['कृष्ण बताते हैं कि कर्मयोग और संन्यास दोनों का लक्ष्य आंतरिक शांति है। आसक्ति घटाकर जिम्मेदारी निभाना भी विकास का मार्ग है।','Krishna explains that karma yoga and renunciation can both lead toward inner peace. Doing responsibilities with less attachment is a path of growth.',['भीतर की आसक्ति पहचानें।','काम करते हुए मन शांत रखें।','सबके साथ निष्पक्ष रहें।'],['Notice what you cling to.','Keep a steady mind while working.','Treat people fairly.']],
+['कृष्ण ध्यान, संतुलित दिनचर्या और नियमित अभ्यास की शिक्षा देते हैं। भटकते मन को धैर्य से वापस लाना भी अभ्यास का हिस्सा है।','Krishna teaches meditation, a balanced routine, and steady practice. Gently returning a wandering mind is part of the practice.',['छोटे अभ्यास से शुरू करें।','आराम, भोजन और काम में संतुलन रखें।','ध्यान भटके तो धीरे से लौटें।'],['Start with a small practice.','Balance rest, food, and work.','Gently return when attention wanders.']],
+['कृष्ण संसार में अपनी उपस्थिति और सत्य को जानने के मार्ग के बारे में बताते हैं। वे ज्ञान, विनम्रता और भक्ति का महत्व समझाते हैं।','Krishna describes the divine presence in the world and the path of understanding through knowledge, humility, and devotion.',['जिज्ञासा बनाए रखें।','जीवन के संबंधों को पहचानें।','विनम्रता से सीखें।'],['Keep asking thoughtful questions.','Notice how life is interconnected.','Learn with humility.']],
+['यह अध्याय स्मरण, अटल सत्य और जीवन की दिशा पर बात करता है। कृष्ण बताते हैं कि नियमित अभ्यास से मन एकाग्र होता है।','This chapter discusses remembrance, the imperishable, and the direction of life. Krishna says regular practice helps steady the mind.',['अच्छी आदतें दोहराएँ।','अपने मूल्यों को याद रखें।','अनिश्चितता में धैर्य रखें।'],['Repeat helpful habits.','Remember your values.','Meet uncertainty with patience.']],
+['कृष्ण सरल और सच्ची भक्ति का महत्व समझाते हैं। वे कहते हैं कि ईमानदार भाव से किया छोटा अर्पण भी मायने रखता है।','Krishna values sincere devotion. Even a simple offering made with care is meaningful.',['छोटी बातों में कृतज्ञता खोजें।','सच्चे मन से प्रयास करें।','दूसरों के लिए जगह रखें।'],['Notice small things to be grateful for.','Act with sincerity.','Make room for others.']],
+['कृष्ण अपनी विभूतियों और संसार में दिखने वाली श्रेष्ठता के रूपों का वर्णन करते हैं। अर्जुन को जीवन में महानता पहचानने की दृष्टि मिलती है।','Krishna describes divine manifestations and forms of excellence in the world. Arjuna learns to recognize what is remarkable in life.',['अच्छे गुण पहचानें।','कौशल और ज्ञान के लिए आभार मानें।','श्रेष्ठता से प्रेरणा लें, तुलना नहीं।'],['Recognize good qualities.','Be grateful for skill and knowledge.','Let excellence inspire you, not fuel comparison.']],
+['अर्जुन कृष्ण का विराट रूप देखते हैं और सृष्टि का विशाल स्वरूप अनुभव करते हैं। यह अध्याय विनम्रता और सीमित दृष्टि से आगे देखने की याद दिलाता है।','Arjuna sees Krishna’s universal form and experiences the vastness of creation. The chapter invites humility about the limits of an individual viewpoint.',['अपना दृष्टिकोण बड़ा करें।','नम्रता से सीखें।','साहस को जिम्मेदारी से जोड़ें।'],['Look beyond your immediate viewpoint.','Stay humble enough to learn.','Pair courage with responsibility.']],
+['कृष्ण स्थिर, करुणामय और अहंकार से मुक्त भक्ति के गुण बताते हैं। ऐसे गुण मन को शांत और संबंधों को दयालु बना सकते हैं।','Krishna describes steady, compassionate devotion and qualities that calm the mind and support kind relationships.',['करुणा का अभ्यास करें।','कठिन समय में धैर्य रखें।','द्वेष कम करने की कोशिश करें।'],['Practice compassion.','Be patient in difficulty.','Let go of resentment where you can.']],
+['कृष्ण शरीर और चेतना, क्षेत्र और क्षेत्रज्ञ का भेद समझाते हैं। विनम्रता, अहिंसा और सत्य की खोज को ज्ञान का हिस्सा बताते हैं।','Krishna distinguishes the body and experience from the knower of experience. Humility, non-harm, and the search for truth are described as knowledge.',['अपने विचारों को आते-जाते देखें।','विनम्र और अहिंसक रहें।','सीखते रहने का भाव रखें।'],['Notice thoughts as they come and go.','Practice humility and non-harm.','Keep a learner’s mindset.']],
+['यह अध्याय सत्त्व, रजस और तमस—तीन गुणों—के प्रभाव समझाता है। सजगता और अभ्यास से व्यक्ति उनके प्रभाव से ऊपर उठ सकता है।','This chapter explains how clarity, restless ambition, and inertia shape experience. Awareness and practice can help us move beyond their pull.',['अपने मन की स्थिति पहचानें।','स्पष्टता बढ़ाने वाली आदत चुनें।','एक भावना को पूरी पहचान न बनाएँ।'],['Notice your state of mind.','Choose habits that support clarity.','Do not let one mood define all of you.']],
+['कृष्ण संसार को जड़ों वाले अश्वत्थ वृक्ष के रूप में समझाते हैं और स्थायी सत्य की खोज पर बल देते हैं। अध्याय आसक्ति घटाने को भी कहता है।','Krishna describes the world as an inverted tree and speaks of what is lasting. The chapter emphasizes loosening attachment and seeking truth.',['अपने मूल्यों की जड़ें समझें।','अनावश्यक आसक्ति घटाएँ।','विवेक को पोषित करें।'],['Understand the roots of your values.','Loosen attachments that do not help.','Nurture wisdom and discernment.']],
+['कृष्ण दैवी और आसुरी गुणों का अंतर बताते हुए सत्य, आत्मसंयम और करुणा का महत्व समझाते हैं। वे क्रोध, अहंकार और लालच से सावधान करते हैं।','Krishna contrasts constructive and harmful qualities, emphasizing truth, self-control, and compassion. He warns about anger, arrogance, and greed.',['सच बोलने का अभ्यास करें।','क्रोध में रुककर जवाब दें।','सम्मान से पेश आएँ।'],['Practice honesty.','Pause before reacting in anger.','Treat people with respect.']],
+['यह अध्याय श्रद्धा, भोजन, अनुशासन और दान के पीछे की भावना पर बात करता है। कृष्ण काम के साथ उसकी नीयत जाँचने को कहते हैं।','This chapter discusses faith, food, discipline, and the intention behind giving. Krishna asks us to consider the motive as well as the act.',['अपने इरादे पर ध्यान दें।','निभा सकने वाला अनुशासन चुनें।','मदद सोच-समझकर दें।'],['Examine your intention.','Choose a discipline you can sustain.','Give help thoughtfully.']],
+['अंतिम अध्याय पहले की शिक्षाओं को जोड़ता है—कर्तव्य, ज्ञान, कर्म और समर्पण। विचार करने के बाद अर्जुन अपने निर्णय की जिम्मेदारी लेते हैं।','The final chapter brings together duty, knowledge, action, and surrender. After reflecting, Arjuna accepts responsibility for his decision.',['अपना कर्तव्य स्पष्ट करें।','ईमानदारी से काम करें।','सोचकर निर्णय लें और जिम्मेदारी लें।'],['Clarify what is yours to do.','Act with integrity.','Choose thoughtfully and take responsibility.']]
+];
+function chapterOffline(i){const row=CHAPTER_LOCAL[i],english=lang==='en';return{theme:english?CH[i][1]:CH[i][0],summary:row[english?1:0],lessons:row[english?3:2],key:[]}}
 let D=ls.get('gs_data')||{};D.hist=D.hist||[];D.pos=D.pos||{c:0,s:0};D.done=D.done||[];D.u=D.u||0;
 const CF=window.GS_CONFIG||{};let sb=null,uid=null,uem='',pt=null,lp=0,authState='unconfigured';
 function refreshAuthPrompt(){const hint=$('#introAuthHint');if(!hint)return;hint.textContent=sb?x('authNew'):authState==='loading'?x('authLoading'):authState==='failed'?x('authFailed'):x('authSetup')}
@@ -363,11 +361,11 @@ async function setU(ss){const n=ss&&ss.user?ss.user.id:null;uem=ss&&ss.user?ss.u
 async function googleSignIn(msg){
   if(!sb){msg.textContent=authState==='loading'?x('authLoading'):authState==='failed'?x('authFailed'):x('authSetup');return}
   msg.textContent=x('authLoading');
-  try{const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin}});if(error)msg.textContent=error.message||x('authFailed');else msg.textContent=x('authRedirect')}
+  try{const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin,queryParams:{prompt:'select_account'}}});if(error)msg.textContent=error.message||x('authFailed');else msg.textContent=x('authRedirect')}
   catch(e){msg.textContent=x('authFailed')}
 }
 $('#googleGo').onclick=()=>googleSignIn($('#introAuthHint'));
-if(CF.supabaseUrl&&CF.supabaseKey){authState='loading';const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
+if(CF.supabaseUrl&&CF.supabaseKey){authState='loading';const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
   s.onload=()=>{try{sb=window.supabase.createClient(CF.supabaseUrl,CF.supabaseKey);authState='ready';refreshAuthPrompt();if(mode==='me')renderMe();sb.auth.getSession().then(({data})=>setU(data.session)).catch(()=>{});sb.auth.onAuthStateChange((_e,ss)=>setU(ss))}catch(e){authState='failed';refreshAuthPrompt();if(mode==='me')renderMe()}};
   s.onerror=()=>{authState='failed';refreshAuthPrompt();if(mode==='me')renderMe()};document.head.append(s)}
 else authState='unconfigured';
@@ -376,6 +374,10 @@ const AU=$('#au'),AUF=n=>'https://www.archive.org/download/bhagavad_gita_0803_li
 const HINDI_AUDIO_PAGE=n=>'https://thegita.net/adhyay-'+n+'-gita-audio-in-hindi/';
 const HINDI_AUDIO_PLAYLIST='https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Fusers%2F192197262&color=%23f2c46d&auto_play=false&hide_related=true&show_comments=false&show_reposts=false&show_user=true&visual=true';
 const SANSKRIT_AUDIO_PAGE='https://www.bhagavad-gita.us/the-bhagavad-gita-in-audio-sanskrit/';
+const SANSKRIT_AUDIO_FILE=n=>'https://www.indiadivine.org/content/files/download/'+(240+n)+'-bhagavad-gita-chapter-'+n+'-in-sanskrit-sung-in-classical-melodies.mp3';
+let soundCloudApiPromise=null;
+function loadSoundCloudWidgetApi(){if(window.SC&&window.SC.Widget)return Promise.resolve();if(soundCloudApiPromise)return soundCloudApiPromise;soundCloudApiPromise=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://w.soundcloud.com/player/api.js';s.onload=resolve;s.onerror=reject;document.head.append(s)});return soundCloudApiPromise}
+function selectSoundCloudChapter(frame,chapter){loadSoundCloudWidgetApi().then(()=>{const widget=window.SC.Widget(frame);widget.bind(window.SC.Widget.Events.READY,()=>widget.getSounds(sounds=>{if(!sounds||!sounds.length)return;const re=new RegExp('(?:chapter|adhyay|adhyaay)[^0-9]{0,6}0?'+chapter+'(?![0-9])','i');let index=sounds.findIndex(s=>re.test(String(s.title||'')));if(index<0)index=Math.min(chapter-1,sounds.length-1);if(index>=0)widget.skip(index)}))}).catch(()=>{})}
 const fmt=s=>isFinite(s)?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
 function load(n,s,go){D.pos={c:n,s:s||0};AU.src=AUF(n);AU.onloadedmetadata=()=>{AU.onloadedmetadata=null;if(s)AU.currentTime=s};if(go)AU.play().catch(()=>{});save();syncUI()}
 const playCh=n=>load(n,0,true);
@@ -404,14 +406,15 @@ function renderLis(){
     c.append(el('div','lab',x('lisT')),lc,r,lt,ct,chapter,speed,el('div','tr',x('lisN')),a);p.append(c);syncUI();return
   }
   const selected=Number(D.audioChapter||D.pos.c||1);for(let i=1;i<=18;i++){const o=el('option',null,x('chap')+' '+i+' · '+CH[i-1][1]);o.value=i;if(i===selected)o.selected=true;chapter.append(o)}
-  chapter.onchange=()=>{D.audioChapter=+chapter.value;save();renderLis()};c.append(chapter);
+  chapter.onchange=()=>{D.audioChapter=+chapter.value;save();renderLis()};
   if(audioLang==='hi'){
-    c.append(el('div','tr',x('hindiAudioInfo')));
-    const frame=document.createElement('iframe');frame.className='audioFrame';frame.title='Hindi Bhagavad Gita audio chapters';frame.loading='lazy';frame.allow='autoplay';frame.referrerPolicy='strict-origin-when-cross-origin';frame.src=HINDI_AUDIO_PLAYLIST;c.append(frame);
+    c.append(el('div','tr',x('hindiAudioInfo')),chapter);
+    const frame=document.createElement('iframe');frame.className='audioFrame';frame.title='Hindi Bhagavad Gita chapter playlist';frame.loading='lazy';frame.allow='autoplay';frame.referrerPolicy='strict-origin-when-cross-origin';frame.src=HINDI_AUDIO_PLAYLIST;c.append(frame);selectSoundCloudChapter(frame,selected);
     const a=el('a','rb audioSource',x('audioHindi')+' · '+CH[selected-1][1]);a.href=HINDI_AUDIO_PAGE(selected);a.target='_blank';a.rel='noopener noreferrer';c.append(a);
     const source=el('a','rb audioSource',x('audioCredit'));source.href='https://thegita.net/audio-tracks-of-gita-in-hindi/';source.target='_blank';source.rel='noopener noreferrer';c.append(source)
   }else{
     c.append(el('div','tr',x('sanskritAudioInfo')));
+    const audio=document.createElement('audio');audio.className='audioPlayer';audio.controls=true;audio.preload='none';audio.setAttribute('aria-label','Sanskrit Bhagavad Gita chapter audio');audio.src=SANSKRIT_AUDIO_FILE(selected);c.append(chapter,audio);
     const a=el('a','rb audioSource',x('sanskritOpen')+' · '+CH[selected-1][1]);a.href=SANSKRIT_AUDIO_PAGE;a.target='_blank';a.rel='noopener noreferrer';c.append(a)
   }
   p.append(c)
@@ -426,22 +429,19 @@ function renderMap(){const p=$('#p-map');if(p.children.length){markMap();return}
   const w=el('div');w.innerHTML=s+'</svg>';b.append(w);p.append(b);
   w.querySelector('svg').addEventListener('click',e=>{const g=e.target.closest('.nd');if(g)openCh(+g.dataset.i)});markMap()}
 function markMap(){document.querySelectorAll('#p-map .nd').forEach(g=>{const i=+g.dataset.i;g.classList.toggle('done',D.done.includes(i+1));g.querySelector('.l').textContent=lang==='hi'?CH[i][0]:CH[i][1]})}
-async function openCh(i){const c=CH[i],pn=$('#chp');pn.className='m a';pn.textContent='';
-  pn.append(el('div','ref',x('chap')+' '+(i+1)+' · '+c[2]+' '+x('verses')),el('div','sa',lang==='hi'?c[0]:c[1]));
+let chapterRequest=0;
+function chapterOverviewNode(o){const n=el('div');n.append(el('p',null,o.theme||''),el('div',null,o.summary||''),el('div','lab',x('lessons')));(o.lessons||[]).forEach(s=>n.append(el('div',null,'• '+s)));if(o.key&&o.key.length){n.append(el('div','lab',x('keyv')));o.key.forEach(v=>n.append(verseCard(v)))}return n}
+function openCh(i){const c=CH[i],request=++chapterRequest,pn=$('#chp');pn.className='m a';pn.textContent='';
+  pn.append(el('div','ref',x('chap')+' '+(i+1)+' · '+c[2]+' '+x('verses')),el('div','sa',lang==='en'?c[1]:c[0]));
   const l=el('button','rb','▶ '+x('lisc'));l.onclick=()=>{D.audioChapter=i+1;save();if((D.audioLang||'en')==='en')playCh(i+1);openTab('lis')};
-  const r=el('a','rb','📖 '+x('read'));r.href='https://bhagavadgita.io/chapter/'+(i+1);r.target='_blank';r.rel='noopener noreferrer';
-  const info=el('div','dots');info.append(el('span',null,'🪔'),el('span',null,'🪔'),el('span',null,'🪔'));pn.append(l,r,info);$('#msgs').scrollTop=0;
-  const k='gs_ch_'+lang+(i+1);let o=ls.get(k);
-  try{if(!o){o=await api('chapter',String(i+1),c[3]);ls.set(k,o)}
-    const n=el('div');n.append(el('p',null,o.theme||''),el('div',null,o.summary||''),el('div','lab',x('lessons')));
-    (o.lessons||[]).forEach(s=>n.append(el('div',null,'• '+s)));n.append(el('div','lab',x('keyv')));(o.key||[]).forEach(v=>n.append(verseCard(v)));info.replaceWith(n)}
-  catch(e){info.replaceWith(el('div',null,friendlyError(e)))}}
-/* my space */
+  const r=el('a','rb','📖 '+x('read'));r.href='https://bhagavadgita.io/chapter/'+(i+1);r.target='_blank';r.rel='noopener noreferrer';pn.append(l,r);$('#msgs').scrollTop=0;
+  const k='gs_ch_'+lang+(i+1),saved=ls.get(k);const node=chapterOverviewNode(saved||chapterOffline(i));pn.append(node);
+  if(!saved)api('chapter',String(i+1),c[3]).then(o=>{ls.set(k,o);if(request===chapterRequest)node.replaceWith(chapterOverviewNode(o))}).catch(()=>{})}/* my space */
 function renderMe(){const p=$('#p-me');p.textContent='';
   {const c=el('div','m a'),msg=el('div','tr');c.append(el('div','lab',x('acct')));
     if(uid){c.append(el('div',null,x('as')+' '+uem));const o=el('button','rb',x('lo'));o.onclick=()=>sb.auth.signOut();
       const d=el('button','rb',x('dc'));d.onclick=async()=>{try{await sb.from('user_data').delete().eq('user_id',uid)}catch(e){}msg.textContent='✓'};c.append(o,d)}
-    else{const a=el('button','rb',t().googleGo);a.type='button';a.onclick=()=>googleSignIn(msg);c.append(a);msg.textContent=sb?x('authNew'):authState==='loading'?x('authLoading'):authState==='failed'?x('authFailed'):x('authSetup')}
+    else{const a=el('button','rb google-login',t().googleGo);a.type='button';a.onclick=()=>googleSignIn(msg);c.append(a);msg.textContent=sb?x('authNew'):authState==='loading'?x('authLoading'):authState==='failed'?x('authFailed'):x('authSetup')}
     c.append(msg);p.append(c)}
   const h=el('div','m a');h.append(el('div','lab',x('hist')));if(!D.hist.length)h.append(el('div',null,x('none')));
   D.hist.slice(0,60).forEach(r=>{const d=el('div','hrow');d.append(el('div','tr',new Date(r.ts).toLocaleString()+' · '+({ask:'💬',mir:'🪞',day:'🌅',sim:'⚖'})[r.m]),el('div',null,r.q),el('div','tr',r.a));h.append(d)});
