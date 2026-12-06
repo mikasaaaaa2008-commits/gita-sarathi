@@ -19,7 +19,7 @@ module.exports = async (req, res) => {
     const r = await call(TTS, {
       contents: [{ parts: [{ text: (kr ? 'Speak as a calm, loving, wise guide, slowly and gently. ' : '') + style + text }] }],
       generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice === 'sanskrit' ? 'Gacrux' : 'Kore' } } } }
-    });
+    }, { totalMs: 50000, perAttemptMs: 24000 });
     if (!r.ok) return res.status(r.status).json({ error: 'upstream', detail: r.detail });
     const pcm = Buffer.from(r.data.candidates[0].content.parts[0].inlineData.data, 'base64');
     const h = Buffer.alloc(44);

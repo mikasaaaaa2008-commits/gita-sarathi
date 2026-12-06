@@ -6,7 +6,7 @@ const { call, TEXT } = require('./_gem.js');
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).end();
   if (guard(req, res, 20)) return;
-  if (!process.env.GEMINI_API_KEY) return res.status(503).json({ error: 'missing key' });
+  if (!process.env.GEMINI_API_KEY) return res.status(503).json({ error: 'missing_key', detail: 'Set GEMINI_API_KEY in Vercel Project Settings → Environment Variables, then redeploy.' });
   const { mode, lang, history, q, ctx } = req.body || {};
   const lg = ['en', 'hg'].includes(lang) ? lang : 'hi';
   let prompt;
@@ -17,10 +17,12 @@ module.exports = async (req, res) => {
     prompt = sys(lg) + '\n\nCONVERSATION SO FAR:\n' + String(history || '(none)').slice(-3000) + '\n\nUSER: ' + q.slice(0, 800);
   }
   try {
-    const r = await call(TEXT, { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } });
+    const r = await call(TEXT, { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 1800 } });
     if (!r.ok) return res.status(r.status).json({ error: 'upstream', detail: r.detail });
     const parts = r.data.candidates?.[0]?.content?.parts || [];
-    res.status(200).json({ text: parts.filter(p => !p.thought).map(p => p.text || '').join('') });
+    const text = parts.filter(p => !p.thought).map(p => p.text || '').join('').trim();
+    if (!text) return res.status(502).json({ error: 'empty_response', detail: 'The AI returned no answer. Please try again.' });
+    res.status(200).json({ text, model: r.model });
   } catch (e) {
     res.status(500).json({ error: 'fail', detail: String(e.message || e).slice(0, 120) });
   }
