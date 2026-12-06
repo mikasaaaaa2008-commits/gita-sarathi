@@ -5,13 +5,20 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).end();
   if (guard(req, res, 8)) return;
   if (!process.env.GEMINI_API_KEY) return res.status(503).json({ error: 'missing key' });
-  const kr = (req.body || {}).voice === 'krishna';
+  const voice = String((req.body || {}).voice || 'sanskrit');
+  const lang = String((req.body || {}).lang || 'hi');
+  const kr = voice === 'krishna';
   const text = String((req.body || {}).text || '').slice(0, kr ? 700 : 600);
   if (!text) return res.status(400).end();
   try {
+    const style = voice === 'sanskrit'
+      ? 'Recite this Sanskrit shloka with careful, traditional Indian Sanskrit pronunciation, clearly and slowly, preserving the verse rhythm. Do not translate or add words: '
+      : lang === 'en'
+        ? 'Speak in clear, natural Indian English (en-IN), like a patient human narrator. Use a warm, calm pace and easy-to-understand pronunciation: '
+        : 'Speak in natural, fluent Indian Hindi (hi-IN), like a native Hindi-speaking woman. Use clear Hindi pronunciation, a warm calm pace, and no American accent. If the text code-switches, pronounce English words naturally in Indian English: ';
     const r = await call(TTS, {
-      contents: [{ parts: [{ text: (kr ? 'Speak as a calm, loving, wise guide, slowly and gently, with warmth and a soft smile in the voice: ' : 'Say slowly, in a calm, devotional, melodious voice: ') + text }] }],
-      generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: kr ? 'Gacrux' : 'Kore' } } } }
+      contents: [{ parts: [{ text: (kr ? 'Speak as a calm, loving, wise guide, slowly and gently. ' : '') + style + text }] }],
+      generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice === 'sanskrit' ? 'Gacrux' : 'Kore' } } } }
     });
     if (!r.ok) return res.status(r.status).json({ error: 'upstream', detail: r.detail });
     const pcm = Buffer.from(r.data.candidates[0].content.parts[0].inlineData.data, 'base64');
